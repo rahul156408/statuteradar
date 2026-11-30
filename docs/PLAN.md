@@ -643,11 +643,29 @@ now reports one finding per (retention floor, data category, erasing law),
 citing the lowest-numbered provision and recording the siblings on the finding:
 
 - before: P 3.6% / R 81.2% / F1 6.8%
-- after:  P 39.4% / R 81.2% / F1 53.1% (N = 17 cases, 16 expected findings)
+- after:  P 42.4% / R 87.5% / F1 57.1% (N = 17 cases, 16 expected findings)
+- dedup alone, before the matcher fix below: P 39.4% / R 81.2% / F1 53.1%
 
 Recall did not move, which is the point: dedup removed noise and changed no
 verdict. Citation agreement is 13/13 once collapsed siblings count as cited, so
 collapsing did not lose the labelled ground.
+
+### The matcher gap that cost one labelled case
+
+`case_india_only_180d` expects COMPATIBLE and the engine said CONFLICT.
+`exception_absorbs_retention` matched "any **other** law for the time being in
+force" but not the bare "any law for the time being in force", which is how the
+DPDP Act qualifies its own erasure right in s. 12(1): "in accordance with any
+requirement or procedure under any law for the time being in force". Two changes,
+both recorded rather than tuned to the label:
+
+1. the marker list now recognises the bare phrase; and
+2. `dpdp_act:s_12_1` is hand-reviewed in `data/curated` with that qualification,
+   because v1.0 extracted the right with no exception at all.
+
+Recall 81.2% -> 87.5%, F1 53.1% -> 57.1%, exact cases 2/17 -> 3/17. The EU-only
+qualification is still narrow, and a test pins that: widening the matcher must not
+turn a Member-State obligation into an Indian one.
 
 ### Two precisions, and why the second is not a rescue
 
@@ -662,12 +680,10 @@ the rule.
 
 ### What the first numbers say, in order of size
 
-1. **3 of 16 findings are missed.** One is `case_india_only_180d`, where the
-   engine says CONFLICT and the statutes say COMPATIBLE - the
-   `exception_absorbs_retention` marker gap recorded in §6 of the guide. Two are
-   the children cases: extraction returned `min_age_years = null` for r. 10(1),
-   s. 1798.120(c) and Art. 8(1), so those cases are *blocked by input* and are
-   reported as such rather than as engine failures.
+1. **2 of 16 findings are missed**, both children cases: extraction returned
+   `min_age_years = null` for r. 10(1), s. 1798.120(c) and Art. 8(1), so those
+   cases are *blocked by input* and are reported as such rather than as engine
+   failures. The third miss, `case_india_only_180d`, is now found: see below.
 2. **17 findings are on unlabelled axes** (the India-internal conflict above).
    The honest fix is more labels, not a quieter engine.
 3. **Exact-case rate is 2/17.** That counts a case as exact only when every

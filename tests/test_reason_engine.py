@@ -351,3 +351,38 @@ def test_one_finding_per_category_when_the_floor_binds_every_category():
         category = finding.proof[0].values[2]
         labels[category] = finding.label
     assert labels == {"contact": Label.CONFLICT, "health": Label.COMPATIBLE}
+
+
+def test_bare_any_law_for_the_time_being_in_force_absorbs_the_floor():
+    """case_india_only_180d: the DPDP Act's erasure right is exercisable "in
+    accordance with any requirement or procedure under any law for the time
+    being in force", which is the same qualification s. 8(7) puts on the duty.
+    Matching only "any *other* law" made the engine contradict the annotation."""
+    proviso = ExceptionClause(
+        exception_id="dpdp_12_1",
+        text=(
+            "in accordance with any requirement or procedure under any law for the "
+            "time being in force"
+        ),
+    )
+    india_erase = make_predicate(
+        predicate_id="pred_dpdp_12_1",
+        chunk_id="dpdp_act:s_12_1",
+        law=LawCode.DPDP_ACT,
+        action=Action.ERASE,
+        citation="DPDP Act 2023, s. 12(1)",
+        exceptions=[proviso],
+    )
+    finding = only_finding(make_profile(180), [india_erase, retain_predicate()])
+    assert finding.label is Label.COMPATIBLE
+    assert "does not require erasure" in finding.explanation
+
+
+def test_union_or_member_state_law_still_does_not_absorb():
+    """The widening must not leak: an EU-only qualification is not broad."""
+    eu_only = ExceptionClause(
+        exception_id="gdpr_17_3_b",
+        text="compliance with a legal obligation under Union or Member State law",
+    )
+    finding = only_finding(make_profile(180), [erase_predicate([eu_only]), retain_predicate()])
+    assert finding.label is Label.CONFLICT

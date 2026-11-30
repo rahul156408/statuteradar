@@ -8,22 +8,22 @@
     "silent_correct": 2,
     "expected_findings": 16,
     "engine_findings": 33,
-    "true_positives": 13,
-    "false_positives": 20,
-    "false_positives_labelled": 1,
-    "false_negatives": 3,
+    "true_positives": 14,
+    "false_positives": 19,
+    "false_positives_labelled": 0,
+    "false_negatives": 2,
     "duplicates": 2,
     "spurious": 0,
     "unlabelled": 17,
-    "wrong_label": 1,
-    "precision_strict": 0.3939,
-    "precision_dedup": 0.4194,
-    "precision_labelled": 0.9286,
-    "recall": 0.8125,
-    "f1": 0.5306,
-    "citation_exact": 13,
+    "wrong_label": 0,
+    "precision_strict": 0.4242,
+    "precision_dedup": 0.4516,
+    "precision_labelled": 1.0,
+    "recall": 0.875,
+    "f1": 0.5714,
+    "citation_exact": 14,
     "citation_rate": 1.0,
-    "exact_cases": 2,
+    "exact_cases": 3,
     "blocked_cases": 2
   },
   "splits": {
@@ -35,22 +35,22 @@
       "silent_correct": 1,
       "expected_findings": 9,
       "engine_findings": 19,
-      "true_positives": 7,
-      "false_positives": 12,
-      "false_positives_labelled": 1,
-      "false_negatives": 2,
+      "true_positives": 8,
+      "false_positives": 11,
+      "false_positives_labelled": 0,
+      "false_negatives": 1,
       "duplicates": 1,
       "spurious": 0,
       "unlabelled": 10,
-      "wrong_label": 1,
-      "precision_strict": 0.3684,
-      "precision_dedup": 0.3889,
-      "precision_labelled": 0.875,
-      "recall": 0.7778,
-      "f1": 0.5,
-      "citation_exact": 7,
+      "wrong_label": 0,
+      "precision_strict": 0.4211,
+      "precision_dedup": 0.4444,
+      "precision_labelled": 1.0,
+      "recall": 0.8889,
+      "f1": 0.5715,
+      "citation_exact": 8,
       "citation_rate": 1.0,
-      "exact_cases": 1,
+      "exact_cases": 2,
       "blocked_cases": 1
     },
     "test": {
@@ -93,7 +93,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -110,7 +110,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -155,18 +155,14 @@
       "split": "dev",
       "expected": 1,
       "found": 1,
-      "matched": 0,
-      "citation_exact": 0,
+      "matched": 1,
+      "citation_exact": 1,
       "duplicates": 0,
-      "verdict": "off",
-      "missed": [
-        "COMPATIBLE DPDP_ACT/DPDP_RULES (DPDP Act 2023, s. 8(7)(a) vs DPDP Rules 2025, r. 8(3))"
-      ],
+      "verdict": "exact",
+      "missed": [],
       "spurious": [],
       "unlabelled": [],
-      "wrong_label": [
-        "COMPATIBLE expected, engine said CONFLICT (DPDP Act 2023, s. 8(7)(a) vs DPDP Rules 2025, r. 8(3))"
-      ],
+      "wrong_label": [],
       "blocked": []
     },
     {
@@ -234,7 +230,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)",
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)",
         "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
@@ -252,7 +248,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -289,7 +285,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -306,7 +302,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -323,7 +319,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -340,7 +336,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -357,7 +353,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -374,8 +370,8 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)",
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)",
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []

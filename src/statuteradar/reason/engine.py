@@ -98,6 +98,14 @@ def exception_absorbs_retention(text: str, retaining_law: LawCode) -> bool:
       is not absorbed. This is the whole reason the anchor conflict survives.
     * "any other law for the time being in force" / "notified by the Government"
       is broad enough to cover the retaining law, whatever it is.
+
+    The bare phrase "any law for the time being in force" (no "other") is the
+    same qualification - the DPDP Act's own erasure right in s. 12(1) is
+    exercisable "in accordance with any requirement or procedure under any law
+    for the time being in force" - so it is treated as broad rather than narrow.
+    Matching only the "other law" phrasing made the engine assert a conflict the
+    statute's own words do not support, which is how `case_india_only_180d` came
+    out CONFLICT against an annotation that had read s. 8(7) properly.
     """
     low = " ".join(text.lower().split())
     if "union or member state law" in low:
@@ -107,6 +115,7 @@ def exception_absorbs_retention(text: str, retaining_law: LawCode) -> bool:
         for marker in (
             "any other law",
             "other law for the time being in force",
+            "any law for the time being in force",
             "notified by the government",
         )
     )

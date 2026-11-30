@@ -245,14 +245,17 @@ if they were.
 either** - r. 8(3) only becomes a floor once the v1.1 extraction is merged.
 - The test split holds 5 conflict-bearing cases and 1 silence case; the dev
   split holds 5 and 1. Neither is stratified by rule beyond that.
-- The broad-exception case now exists (case #5, s. 8(7)'s "any law for the time
-  being in force" proviso, which is committed corpus text), and running it
-  exposed an engine gap: `exception_absorbs_retention` matches "any other law"
-  and "other law for the time being in force" but **not** the bare "any law for
-  the time being in force", so the engine emits CONFLICT where the guide's own
-  rule says COMPATIBLE. The expectation stays as labelled - annotating from the
-  statutes, not from the engine - and the case records a known failure until the
-  marker list is widened.
+- The broad-exception case (case #5, s. 8(7)'s "any law for the time being in
+  force" proviso, committed corpus text) exposed an engine gap that is now
+  **fixed**: `exception_absorbs_retention` matched "any other law" and "other
+  law for the time being in force" but not the bare "any law for the time being
+  in force". The bare phrase is how the DPDP Act qualifies its own erasure right
+  in s. 12(1) ("in accordance with any requirement or procedure under any law
+  for the time being in force"), so the marker list recognises it, and
+  `dpdp_act:s_12_1` is hand-reviewed in `data/curated` with that qualification
+  because v1.0 had extracted the right with no exception. The expectation was
+  never changed to fit the engine; the engine was changed to read the text. The
+  EU-only reading stays narrow, and a test pins it.
 - Rationales are one sentence each; they are not yet a lawyer-readable
   annotation record.
 

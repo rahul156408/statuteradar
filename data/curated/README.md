@@ -1,6 +1,6 @@
 # Hand-reviewed predicates
 
-Two rows, both hand-written from the corpus text, both marked
+Three rows, all hand-written from the corpus text, all marked
 `"model": "manual:curated"` and `human_reviewed: true` so they can be excluded
 from any "what the model extracted" claim.
 
@@ -8,6 +8,7 @@ from any "what the model extracted" claim.
 | --- | --- | --- | --- |
 | `dpdp_rules:r_8_3` | RETAIN | `retention_days >= 365` | The single general retention floor in the whole corpus. Without it no erasure/retention conflict can be produced at all. |
 | `dpdp_rules:r_6_1_e` | RETAIN | `retention_days >= 365` | The narrower one-year log duty, used by one case to show a second floor provision. |
+| `dpdp_act:s_12_1` | ERASE | none | The Act's erasure right, with the qualification its own sentence carries: "in accordance with any requirement or procedure under any law for the time being in force". Confines the India-internal axis to what the statute says. |
 
 ## Why they are not model output
 
@@ -22,6 +23,11 @@ from any "what the model extracted" claim.
 - v1.1 (targeted re-run) got the action right but the numeric wrong:
   `{"quantity": "response_days", "value": 1.0}` for "one year", and it failed the
   grounding retry on the long sentence. The rule needs `retention_days >= 365`.
+- v1.0 left `dpdp_act:s_12_1` with no exception, although the same sentence that
+  grants the erasure right qualifies it ("...in accordance with any requirement
+  or procedure under any law for the time being in force"). Without that
+  qualification the engine asserts an India-only conflict the statute does not
+  support, and the annotation and the engine disagree on one labelled case.
 
 ## What is not hand-written
 
