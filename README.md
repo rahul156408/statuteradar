@@ -24,24 +24,42 @@ never decides a conflict.**
 | `COMPATIBLE` | The laws differ, but following the stricter rule satisfies both. |
 | `INDEPENDENT` | The laws do not touch the same situation. |
 
-## Status - honest, as of 2026-11-27
+## Status - honest, as of 2026-11-30
 
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Scaffold, schemas, CI | **done** |
-| 1 | Ingestion + chunking | planned |
-| 2 | Retrieval (dense + BM25 + RRF + rerank) | planned |
-| 3 | Predicate extraction (Ollama, cached) | planned |
-| 4 | Golden dataset + kappa | planned |
-| 5 | Applicability filter + constraint engine | planned |
-| 6 | Confidence + calibration | planned |
+| 1 | Ingestion + chunking (2,163 chunks, 3 jurisdictions) | **done** |
+| 2 | Retrieval (dense + BM25 + RRF + rerank) | **done** - ablation in `docs/PLAN.md` (N = 25) |
+| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 1,957 predicates; full re-run stopped, see Phase 6 log |
+| 4 | Golden dataset (17 cases) | **done** - single annotator, so no kappa |
+| 5 | Applicability filter + constraint engine (2 rules) | **done** |
+| 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
 | 7 | FastAPI + dashboard | planned |
-| 8 | Evaluation vs B1/B2 baselines | planned |
+| 8 | Evaluation vs B1 (LLM-only) / B2 (embedding-only) | **B1 measured** - `docs/results/baseline.md`; B2 planned |
 | 9 | Demo, report, slides | planned |
 
 No accuracy, retrieval or calibration number is claimed anywhere in this
 repository unless it is printed by a committed script into `docs/results/`.
 Anything not yet measured is marked *planned*.
+
+## Measured, with N and the rule that produced it
+
+| What | N | Number | Script | Caveat |
+| --- | --- | --- | --- | --- |
+| Engine vs golden set, precision (all) | 16 labelled findings | 42.4% | `scripts/run_eval.py` | counts findings on axes no case labels |
+| Engine vs golden set, precision (labelled axes) | 16 | 100.0% | same | excludes those 17 findings |
+| Engine recall | 16 | 87.5% | same | 2 misses, both children cases blocked by missing `min_age_years` |
+| Engine F1 / exact cases | 16 / 17 | 57.1% / 3/17 | same | F1 uses the strict precision |
+| LLM-only baseline (B1, `qwen2.5:3b`) | 16 | P 13.8% / R 25.0% / F1 17.8% | `scripts/run_baseline.py` | same scorer, same inputs |
+| Retrieval ablation (hybrid + rerank) | 25 queries | see `docs/PLAN.md` Phase 2 | `scripts/eval_retrieval.py` | synthetic query set |
+| Calibration / ECE | - | **n/a** | - | no calibrated confidence exists |
+
+Read `docs/results/eval.md` and `docs/results/baseline.md` for the per-case
+breakdown. The one-line claim the numbers support: *on this golden set, with
+extraction held fixed, the symbolic layer reaches 3.2x the F1 of the same model
+asked directly, and it never asserts a conflict on a profile where the statutes
+require none.*
 
 ## Quickstart (Windows, Git Bash)
 
@@ -61,7 +79,7 @@ python -m black --check .
 python -m pytest
 ```
 
-Expected: `19 passed` (schema contract tests) and a clean formatting check.
+Expected: `151 passed` and a clean formatting check.
 
 ## Repository layout
 
@@ -70,10 +88,17 @@ statuteradar-r/
 ├─ src/statuteradar/        # importable package (folder name has a hyphen, module does not)
 │  ├─ schemas.py            # FROZEN contracts: Chunk, Predicate, Profile, GoldenCase, Report
 │  ├─ config.py             # every path and env switch in one place
-│  └─ io_jsonl.py           # atomic JSONL/JSON IO
+│  ├─ io_jsonl.py           # atomic JSONL/JSON IO
+│  ├─ ingest/               # statute -> section -> chunk
+│  ├─ retrieval/            # dense + BM25 + RRF + rerank
+│  ├─ extract/              # LLM predicates + grounding check
+│  ├─ reason/               # applicability filter + constraint engine
+│  └─ eval/                 # golden-set scorer + B1 baseline
 ├─ data/
 │  ├─ raw/                  # downloaded statutes - git-ignored, never committed
 │  ├─ processed/            # chunks.jsonl, predicates.jsonl - committed
+│  ├─ curated/              # the handful of hand-reviewed predicates, with justification
+│  ├─ golden/               # 17 labelled cases (dev/test)
 │  └─ fixtures/             # schema-shaped examples for tests and mock mode
 ├─ docs/
 │  ├─ SCOPE.md              # MUST / SHOULD / COULD / WON'T
