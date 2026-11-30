@@ -115,6 +115,7 @@ and the structured-form-only privacy guard. Those already exist as schemas.
 | --- | --- |
 | Cohen's kappa | **not computed** - single annotator in 48h; schema enforces 2 annotators before a value can exist |
 | ECE / calibration | **planned** - needs more findings than 48h produces |
+| B1 LLM-only baseline | **measured** - N = 17 cases, P 13.8% / R 25.0% / F1 17.8% vs engine 42.4% / 87.5% / 57.1% (`docs/results/baseline.md`) |
 | B2 embedding-only baseline | **planned** |
 | Full-corpus extraction (all 99 articles + 44 sections + 23 rules) | **partial** - only in-scope provisions extracted; pipeline is general |
 | Retrieval ablation | **partial** - dense vs hybrid+N only |
@@ -698,3 +699,62 @@ the rule.
   claimable yet. That comparison is the one that decides whether the symbolic
   layer earns its place.
 - Full-corpus v1.1 extraction: stopped deliberately, see above.
+
+## Phase 8 log (actual, 2026-11-30) - the baseline that decides the claim
+
+The engine's whole justification is that placing two provisions on a shared
+numeric axis beats asking a model to read them. That is now measured instead of
+asserted.
+
+### Protocol, and why it is not a strawman
+
+`scripts/run_baseline.py` gives `qwen2.5:3b` - the same model on the same CPU -
+the profile's declared retention and the **corpus text of every provision the
+engine used**, plus the same candidate law-pairs the rule emits, and asks for one
+label per pair. Its answers are converted into `Finding` objects and scored by
+`eval.scorer`, so precision, recall, the duplicate bucket, the unlabelled-axis
+rule and the exact-case rule are identical for both. A separate scorer for the
+baseline would produce two numbers nobody can compare.
+
+Two protocol decisions, both recorded:
+
+1. **Binary labels.** The pilot prompt allowed `INDEPENDENT`; over the first two
+   cases the model answered `INDEPENDENT` on all four pairs, i.e. it declined.
+   The comparison then forces the same two labels the engine emits, so the
+   baseline cannot win by abstaining. That refusal is written into the report
+   rather than quietly dropped.
+2. **Silence is scored.** Two cases have no applicable law pair (EU-only and
+   GDPR-vs-CCPA children profiles). The baseline emits nothing there and is
+   scored as silent-correct, not excluded - dropping true negatives would flatter
+   it.
+
+### Result (N = 17 cases, 16 labelled findings, 1,957 predicates)
+
+| system | P (all) | P (labelled axes) | R | F1 | exact cases | silent cases correct |
+| --- | --- | --- | --- | --- | --- | --- |
+| engine | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 | 2/2 |
+| B1 (qwen2.5:3b) | 13.8% | 30.8% | 25.0% | 17.8% | 1/17 | 1/2 |
+
+The engine's F1 is 3.2x the baseline's on the same inputs. The interesting part
+is not the gap, it is its shape: B1 emitted 29 findings for 16 labelled ones, and
+the 25 wrong ones are 16 on an axis no case labels plus 9 that actively contradict
+a labelled axis - and it asserts a conflict on one of the two profiles where the
+statutes require none.
+
+### What this does and does not license
+
+- It licenses: "on this golden set, with extraction held fixed, the symbolic layer
+  outperforms the same model asked directly, at 3.2x F1 and 3.5x the recall."
+- It does not license any claim about the *other* baselines: B2 (embedding-only)
+  is still planned, and no per-rule breakdown is computed, because 16 findings
+  do not survive being split by rule.
+- The model was given the exact provision texts and exact retention values, which
+  is more context than a user would normally supply. If anything that flatters
+  B1, so the direction of the result is safe; the magnitude on a retail user's
+  question would be worse for both systems.
+
+### Still not done
+
+- B2 embedding-only baseline: **planned**.
+- ECE: still not computable - no calibrated confidence for either system.
+- Full-corpus extraction: stopped deliberately (Phase 6 log).

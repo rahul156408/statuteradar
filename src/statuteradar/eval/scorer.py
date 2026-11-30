@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Iterable
+from typing import Iterable, Mapping
 
 from statuteradar.reason.engine import analyse
 from statuteradar.schemas import (
@@ -431,12 +431,19 @@ def score_cases(
     *,
     splits: tuple[str, ...] = ("dev", "test"),
     today: date | None = None,
+    reports: Mapping[str, Report] | None = None,
 ) -> EvalResult:
+    """Score every case, either by running the engine or on supplied reports.
+
+    ``reports`` exists so the B1 baseline (a model that emits findings directly)
+    is measured by these exact rules rather than by a second, incomparable scorer.
+    """
     scores: list[CaseScore] = []
     per_split = {split: SplitScore(split=split) for split in splits}
     overall = SplitScore(split="all")
     for case in cases:
-        score = score_case(case, predicates, today=today)
+        report = None if reports is None else reports.get(case.case_id)
+        score = score_case(case, predicates, report=report, today=today)
         scores.append(score)
         _accumulate(per_split.setdefault(case.split, SplitScore(split=case.split)), score)
         _accumulate(overall, score)
