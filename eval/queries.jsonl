@@ -1,0 +1,25 @@
+{"query_id": "q01", "query": "when must a controller erase personal data because it is no longer needed", "gold": ["gdpr:art_17_1_a"], "law": "GDPR", "topic": "erasure", "frozen": "2026-11-27"}
+{"query_id": "q02", "query": "data subject right to obtain erasure of personal data without undue delay", "gold": ["gdpr:art_17_1"], "law": "GDPR", "topic": "erasure", "frozen": "2026-11-27"}
+{"query_id": "q03", "query": "personal data kept in a form permitting identification for no longer than necessary", "gold": ["gdpr:art_5_1_e"], "law": "GDPR", "topic": "retention", "frozen": "2026-11-27"}
+{"query_id": "q04", "query": "what counts as consent freely given specific informed and unambiguous", "gold": ["gdpr:art_4_11"], "law": "GDPR", "topic": "consent", "frozen": "2026-11-27"}
+{"query_id": "q05", "query": "transfer of personal data to a third country on the basis of an adequacy decision", "gold": ["gdpr:art_45_1"], "law": "GDPR", "topic": "transfer", "frozen": "2026-11-27"}
+{"query_id": "q06", "query": "notify the supervisory authority of a personal data breach within 72 hours", "gold": ["gdpr:art_33_1"], "law": "GDPR", "topic": "breach", "frozen": "2026-11-27"}
+{"query_id": "q07", "query": "when must the controller designate a data protection officer", "gold": ["gdpr:art_37_1"], "law": "GDPR", "topic": "dpo", "frozen": "2026-11-27"}
+{"query_id": "q08", "query": "data subject right of access to a copy of the personal data undergoing processing", "gold": ["gdpr:art_15_1"], "law": "GDPR", "topic": "access", "frozen": "2026-11-27"}
+{"query_id": "q09", "query": "information society services offered directly to a child parental consent age 16", "gold": ["gdpr:art_8_1"], "law": "GDPR", "topic": "children", "frozen": "2026-11-27"}
+{"query_id": "q10", "query": "data protection impact assessment where processing uses new technologies and is likely to result in high risk", "gold": ["gdpr:art_35_1"], "law": "GDPR", "topic": "assessment", "frozen": "2026-11-27"}
+{"query_id": "q11", "query": "consent of the data principal must be free specific informed unconditional and unambiguous", "gold": ["dpdp_act:s_6_1"], "law": "DPDP_ACT", "topic": "consent", "frozen": "2026-11-27"}
+{"query_id": "q12", "query": "data fiduciary shall protect personal data by taking reasonable security safeguards", "gold": ["dpdp_act:s_8_5"], "law": "DPDP_ACT", "topic": "security", "frozen": "2026-11-27"}
+{"query_id": "q13", "query": "verifiable consent of the parent before processing personal data of a child", "gold": ["dpdp_act:s_9_1"], "law": "DPDP_ACT", "topic": "children", "frozen": "2026-11-27"}
+{"query_id": "q14", "query": "significant data fiduciary additional obligations notified by the central government", "gold": ["dpdp_act:s_10_1"], "law": "DPDP_ACT", "topic": "accountability", "frozen": "2026-11-27"}
+{"query_id": "q15", "query": "data principal right to readily available means of grievance redressal", "gold": ["dpdp_act:s_13_1"], "law": "DPDP_ACT", "topic": "redressal", "frozen": "2026-11-27"}
+{"query_id": "q16", "query": "central government may restrict transfer of personal data outside the territory of India", "gold": ["dpdp_act:s_16_1"], "law": "DPDP_ACT", "topic": "transfer", "frozen": "2026-11-27"}
+{"query_id": "q17", "query": "intimate a personal data breach to each affected data principal without delay", "gold": ["dpdp_rules:r_7_1"], "law": "DPDP_RULES", "topic": "breach", "frozen": "2026-11-27"}
+{"query_id": "q18", "query": "erase personal data where the data principal has not approached the fiduciary for three years", "gold": ["dpdp_rules:r_8_1"], "law": "DPDP_RULES", "topic": "erasure", "frozen": "2026-11-27"}
+{"query_id": "q19", "query": "retain personal data traffic data and logs for a minimum period of one year before erasure", "gold": ["dpdp_rules:r_8_3"], "law": "DPDP_RULES", "topic": "retention", "frozen": "2026-11-27"}
+{"query_id": "q20", "query": "technical and organisational measures to ensure verifiable parental consent", "gold": ["dpdp_rules:r_10_1"], "law": "DPDP_RULES", "topic": "children", "frozen": "2026-11-27"}
+{"query_id": "q21", "query": "consumer right to request deletion of personal information collected by a business", "gold": ["ccpa:s_1798_105_a"], "law": "CCPA", "topic": "erasure", "frozen": "2026-11-27"}
+{"query_id": "q22", "query": "consumer right to request the categories of personal information collected", "gold": ["ccpa:s_1798_110_a"], "law": "CCPA", "topic": "access", "frozen": "2026-11-27"}
+{"query_id": "q23", "query": "consumer right to direct a business not to sell or share personal information", "gold": ["ccpa:s_1798_115_a"], "law": "CCPA", "topic": "opt_out", "frozen": "2026-11-27"}
+{"query_id": "q24", "query": "business shall not sell personal information of a consumer less than 13 years of age without opt-in", "gold": ["ccpa:s_1798_120_c"], "law": "CCPA", "topic": "children", "frozen": "2026-11-27"}
+{"query_id": "q25", "query": "inform consumers at or before the point of collection of the categories of personal information", "gold": ["ccpa:s_1798_100_a"], "law": "CCPA", "topic": "notice", "frozen": "2026-11-27"}

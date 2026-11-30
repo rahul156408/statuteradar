@@ -1,0 +1,29 @@
+{
+  "char_end": 947,
+  "char_start": 812,
+  "chunk_id": "gdpr:art_17_1_a",
+  "citation": "GDPR Art. 17(1)(a)",
+  "citation_short": "Art. 17(1)(a)",
+  "doc_title": "Regulation (EU) 2016/679 (General Data Protection Regulation)",
+  "hierarchy": [
+    "Chapter III",
+    "Section 3",
+    "Article 17",
+    "paragraph 1",
+    "point a"
+  ],
+  "instrument_version": "Regulation (EU) 2016/679, consolidated text",
+  "is_definition": false,
+  "law": "GDPR",
+  "parent_chunk_id": "gdpr:art_17_1",
+  "retrieved_on": "2026-11-27",
+  "sequence_label": "a",
+  "sha256": "524d5ec8d6de26c074e928a52ac115534939c394ded8965da5465facad3d0d32",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+  "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed",
+  "token_estimate": 32,
+  "topics": [
+    "erasure",
+    "storage_limitation"
+  ]
+}

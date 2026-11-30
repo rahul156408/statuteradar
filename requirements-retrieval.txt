@@ -1,0 +1,8 @@
+# Phase 2 - retrieval only. No torch, no transformers: chromadb ships an ONNX
+# build of all-MiniLM-L6-v2 (~80 MB, downloaded once to the user's cache) and
+# runs it on CPU, which is what an 8 GB laptop with no GPU needs.
+-r requirements-min.txt
+
+chromadb>=1.5,<2
+rank-bm25>=0.2.2,<0.3
+numpy

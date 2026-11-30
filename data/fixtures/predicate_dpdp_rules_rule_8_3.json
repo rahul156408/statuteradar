@@ -1,0 +1,47 @@
+{
+  "predicate_id": "pred_dpdp_r8_3_retain",
+  "chunk_id": "dpdp_rules:rule_8_3",
+  "citation": "DPDP Rules 2025, r. 8(3)",
+  "law": "DPDP_RULES",
+  "modality": "MUST",
+  "actor": "data_fiduciary",
+  "action": "retain_personal_data",
+  "data_category": "any_personal_data",
+  "object_text": "personal data, associated traffic data and processing logs",
+  "condition_text": "for the purposes specified in the Seventh Schedule",
+  "trigger": {
+    "establishment_in": ["IN"],
+    "users_in": ["IN"],
+    "data_categories": ["any_personal_data", "traffic_data"],
+    "requires_cross_border_transfer": null,
+    "requires_children_data": null
+  },
+  "exceptions": [
+    {
+      "exception_id": "dpdp_r8_3_other_law",
+      "text": "unless further retention is required for compliance with any other law for the time being in force or notified by the Government",
+      "negates": true
+    }
+  ],
+  "numeric": {
+    "quantity": "retention_days",
+    "op": ">=",
+    "value": 365,
+    "unit": "days"
+  },
+  "evidence": {
+    "quote": "for a minimum period of one year from the date of such processing",
+    "char_start": 236,
+    "char_end": 300
+  },
+  "extraction": {
+    "model": "qwen2.5:3b",
+    "prompt_version": "extract-v1",
+    "temperature": 0.0,
+    "created_at": "2026-11-27T09:04:00Z",
+    "cached": true
+  },
+  "confidence": 0.81,
+  "human_reviewed": true,
+  "notes": "Numeric floor, not a ceiling. This is the anchor of the erasure-vs-retention conflict."
+}

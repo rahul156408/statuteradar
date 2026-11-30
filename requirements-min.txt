@@ -1,0 +1,4 @@
+# Small, fast layer. Enough for Phase 0, the schemas and CI.
+# Deliberately avoids torch / chromadb so CI stays under a minute.
+pydantic>=2.9,<3
+python-dotenv>=1.0,<2

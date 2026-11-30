@@ -1,0 +1,466 @@
+# StatuteRadar-r - project plan
+
+Author: solo second-year CSE student. Machine: Windows 11, i5 (4 cores), 8 GB RAM,
+CPU only, no GPU. Python 3.12.0 in `.venv` (confirmed), Node 24, Ollama 0.40.15
+installed but not yet running. Cost ceiling: zero.
+
+Today: **2026-11-27**. Review: **2026-11-29** (2 days).
+
+---
+
+## 0. Feasibility verdict, stated before any optimism
+
+The brief describes a 9-phase neuro-symbolic system plus a five-screen React
+application. That is 3-4 weeks of one person's full-time work. It is not 48 hours.
+
+Two plans follow:
+
+- **Section 1** - the 4-week calendar, kept because your report's plan chapter
+  should show a realistic schedule, and because week 5+ work is your "future work".
+- **Section 2** - the 48-hour triage, which is the plan you actually execute.
+
+The difference between them is scope, never honesty. Nothing unmeasured gets a
+number in either.
+
+---
+
+## 1. Four-week calendar (reference schedule)
+
+Assumes ~5 focused hours/day, 6 days/week, solo. Team split in Appendix A.
+
+### Week 1 - ground truth exists
+
+| Day | Task | Exit criterion |
+| --- | --- | --- |
+| 1 | Phase 0 scaffold, schemas frozen, CI green | `pytest` passes, schemas committed |
+| 2 | Download + hash all four instruments; `SOURCES.md` filled | hashes recorded, no blanks |
+| 3 | GDPR + CCPA HTML parsers, hierarchy + offsets | 99 articles, 173 recitals, ss. 1798.100-1798.199.100 in order |
+| 4 | DPDP Act PDF (margin column) + Rules PDF (bilingual) | 44 sections, 23 rules, 7 schedules |
+| 5 | Chunking rules: sequence labels, long-paragraph splitting, definitions | corpus structure tests pass |
+| 6 | Manual spot-check protocol, 20 sampled chunks vs source | spot-check sheet committed |
+
+### Week 2 - retrieval, then extraction
+
+| Day | Task | Exit criterion |
+| --- | --- | --- |
+| 7 | Build Chroma index; measure real token lengths vs the 256 limit | histogram in `docs/results/` |
+| 8 | BM25 + RRF (k=60) + cross-encoder rerank | four configurations runnable from one script |
+| 9 | Write 30-50 eval queries **before** tuning, with gold provisions | queries frozen in `data/eval/` |
+| 10 | Ablation: dense / BM25 / hybrid / hybrid+rerank / with vs without header | `retrieval_ablation.md` |
+| 11 | Extraction prompt + narrow schema + 2 few-shot + grounding check | 20 provisions extracted, all grounded |
+| 12 | Disk cache, retry, failure log; compare qwen2.5:3b vs llama3.2:3b | field-level F1 on dev |
+
+### Week 3 - the part that is actually the contribution
+
+| Day | Task | Exit criterion |
+| --- | --- | --- |
+| 13-14 | Golden dataset: 30-40 cases, ~40% non-conflicts, labelling guide | two annotators complete dev split |
+| 15 | Cohen's kappa, adjudication, dev/test split | kappa reported with N |
+| 16 | Applicability filter (applies / no / uncertain) with reasons | unit tests on 12 hand-written profiles |
+| 17-18 | Constraint engine: group by (category, action, variable), intersect, exceptions, proof trace | 100% on hand-written predicate tests |
+| 19 | Confidence = f(extraction, retrieval, applicability); ECE, few bins | `calibration.md` with N |
+
+### Week 4 - surface, evaluate, write
+
+| Day | Task | Exit criterion |
+| --- | --- | --- |
+| 20-21 | FastAPI (4 routes) + Pydantic response models | `httpx` API test passes |
+| 22-24 | Frontend: landing, wizard, results, evidence, banner | mock mode works with no backend |
+| 25 | Baselines B1 (LLM-only) and B2 (embedding-only); error attribution | `baselines.md` |
+| 26 | Threats to validity, limitations, IEEE references | `references.bib` checked |
+| 27 | Demo script + pre-recorded backup + slides + LaTeX skeleton | video plays offline |
+| 28 | Buffer: fix whatever broke; freeze `main` | tag `v0.9` |
+
+---
+
+## 2. Forty-eight hour triage (operative plan)
+
+**Target: a defensible v0.9** - pipeline works end to end on a reduced corpus, the
+engine is correct and tested, the UI is convincing on real report JSON, and every
+number in the report is either measured or marked *planned*.
+
+Non-negotiable core (the four items that earn marks): deterministic engine with
+proof traces, one genuine CONFLICT, the "not legal advice" + limitations contract,
+and the structured-form-only privacy guard. Those already exist as schemas.
+
+### Day 1 (Nov 27) - data and reasoning
+
+| Slot | Work | Done when |
+| --- | --- | --- |
+| 0:00-0:30 | Freeze scope (`docs/SCOPE.md`), tag the plan | committed |
+| 0:30-2:30 | Phase 1: download 4 files, record hashes, parse GDPR + CCPA | counts match, offsets valid |
+| 2:30-4:00 | Phase 1: DPDP Act margin column + Rules Devanagari filter | 44 sections, 23 rules |
+| 4:00-5:00 | Chunking + corpus structure tests | tests pass |
+| 5:00-6:30 | Phase 2: Chroma index + BM25 + RRF + rerank | one command returns ranked chunks |
+| 6:30-7:30 | 25 eval queries written before tuning; Run A (dense only) | `retrieval_ablation.md` started |
+| 7:30-9:30 | Phase 3: extraction on the ~20 provisions in scope, cached to disk | `predicates.jsonl`, all grounded |
+| 9:30-10:00 | Commit, sleep | - |
+
+### Day 2 (Nov 28) - engine, surface, evidence
+
+| Slot | Work | Done when |
+| --- | --- | --- |
+| 0:00-2:30 | Phase 5: applicability filter + constraint engine + proof trace | 100% on hand-written predicate tests |
+| 2:30-3:30 | Phase 7: FastAPI `/analyze`, `/health`, `/provisions/{id}`, `/laws` | `httpx` test passes |
+| 3:30-4:00 | Phase 6: confidence as min/product, band thresholds (already in schema) | one function, tested |
+| 4:00-5:00 | Phase 8 (reduced): 12-15 cases, conflict F1 vs B1 LLM-only | `docs/results/baselines.md` with N |
+| 5:00-8:30 | Frontend: Vite + Tailwind + shadcn, wizard + results, mock mode | results screen renders the real report JSON |
+| 8:30-9:30 | Landing + banner + empty/error/skeleton states | all five screens navigable |
+| 9:30-10:30 | Demo script + pre-recorded backup video + slides skeleton | video plays with wifi off |
+| 10:30-11:00 | Freeze, tag `v0.9`, write "what is planned" list | committed |
+
+### What will be *planned*, not done, at review - say this out loud
+
+| Item | Honest status |
+| --- | --- |
+| Cohen's kappa | **not computed** - single annotator in 48h; schema enforces 2 annotators before a value can exist |
+| ECE / calibration | **planned** - needs more findings than 48h produces |
+| B2 embedding-only baseline | **planned** |
+| Full-corpus extraction (all 99 articles + 44 sections + 23 rules) | **partial** - only in-scope provisions extracted; pipeline is general |
+| Retrieval ablation | **partial** - dense vs hybrid+N only |
+| Calibrated confidence | **uncalibrated** - thresholds are provisional constants in `schemas.py` |
+
+The single most damaging thing you can do at review is quote an accuracy figure you
+did not compute. Report `N` and the split, always.
+
+---
+
+## 3. Scope contract
+
+Frozen in [`docs/SCOPE.md`](SCOPE.md) - MUST / SHOULD / COULD / WON'T, the cut
+order, and the honest correction on cross-border transfer (it resolves to
+COMPATIBLE on the statute text, so the CONFLICT showcase is erasure vs retention).
+
+---
+
+## 4. Risk register
+
+| # | Risk | L | I | Mitigation | Cut first |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 48h < spec; nothing finishes | High | High | Triage above; MUST list is 10 items and 4 already done | frontend Evidence page |
+| R2 | Cross-border is not a real CONFLICT (see SCOPE.md) | High | Medium | Report it as COMPATIBLE with reasoning; keep erasure-vs-retention as the CONFLICT | category renamed, not faked |
+| R3 | DPDP Rules mostly commence 2027-05-13 | Certain | High | `UNCERTAIN` applicability + "forward-looking" wording + commencement note in every affected trace | never cut - this is integrity |
+| R4 | 8 GB RAM: torch + chromadb + 3B model thrash | Medium | High | 200-token chunks, batch size 1, `qwen2.5:3b` not 7B, cache every LLM reply, never run Ollama and Chroma builds simultaneously | B2 baseline |
+| R5 | PDF parsing produces interleaved margin text | Medium | High | The two specific traps (x<114pt, Devanagari) + junk-text test + 20-chunk spot check | nothing - bad text poisons everything |
+| R6 | 3B model extraction F1 is low | High | Medium | Grounding check + one retry + human-reviewed predicates for the in-scope set | "LLM extracts everything" claim |
+| R7 | Frontend eats Day 2 | High | Medium | Mock mode first, wire API last; if 20:00 arrives with no wizard, ship results-only | Evidence page, then charts |
+| R8 | Overclaiming in the report | Medium | High | Every table carries N; unmeasured = *planned*; "to the best of our literature review" | nothing |
+| R9 | Windows path/venv confusion (3.14 on PATH) | Medium | Medium | Always `py -3.12`; README states it; CI pins 3.12 | nothing |
+
+---
+
+## 5. Cost
+
+| Item | Choice | Cost |
+| --- | --- | --- |
+| LLM inference | Ollama, qwen2.5:3b local | 0 |
+| Embeddings + reranker | sentence-transformers, all-MiniLM-L6-v2, ms-marco-MiniLM-L-6-v2 | 0 |
+| Vector store | ChromaDB, local folder | 0 |
+| Backend | FastAPI + Uvicorn, localhost | 0 |
+| Database | JSONL in git; SQLite optional | 0 |
+| Frontend hosting | Vercel/Netlify free tier, mock data | 0 |
+| CI | GitHub Actions free minutes (public repo) | 0 |
+| Statute documents | Official portals | 0 |
+| **Total** | | **0** |
+
+Costs appear only if you scale: paid embedding APIs, a GPU host, or a database with
+a free-tier row limit. None are on the path.
+
+## 6. Git workflow
+
+Trunk-based with short-lived feature branches; `main` protected.
+
+```bash
+cd statuteradar-r
+git init -b main
+git add .
+git commit -m "chore: Phase 0 scaffold, frozen schemas, CI"
+gh repo create statuteradar-r --public --source=. --push   # or add remote manually
+
+git switch -c feat/ingestion-gdpr
+# ... work, commit small ...
+git push -u origin feat/ingestion-gdpr
+gh pr create --fill
+```
+
+Rules that matter for a graded project:
+
+1. `main` is protected: no direct pushes, one approval, CI must pass.
+2. Branch names: `feat/`, `fix/`, `docs/`, `exp/` (experiments), `eval/`.
+3. Commits: imperative subject, one logical change. Never commit `data/raw/`,
+   `.env`, `var/`, or a model cache.
+4. Every measured result is a committed artefact in `docs/results/` with the script
+   that produced it. A number without a script is a rumour.
+5. Tag: `v0.9` at freeze, `v1.0` after the review fixes.
+6. `data/processed/*.jsonl` **is** committed - the corpus is the experiment.
+
+---
+
+## 7. Frozen interface schemas
+
+Implemented in [`src/statuteradar/schemas.py`](../src/statuteradar/schemas.py);
+examples in [`data/fixtures/`](../data/fixtures/). `SCHEMA_VERSION = "1.0.0"`.
+
+| Model | Phase | Key fields |
+| --- | --- | --- |
+| `Chunk` | 1 | `chunk_id`, `law`, `hierarchy`, `citation`, `sequence_label`, `parent_chunk_id`, `text`, `char_start/end`, `sha256`, `token_estimate`, `topics`; derived `header` |
+| `Predicate` | 3 | `modality`, `actor`, `action`, `data_category`, `condition_text`, `trigger`, `exceptions`, `numeric`, `evidence`, `extraction`, `confidence` |
+| `Profile` | input | `organisation`, `user_countries`, `processing`, `storage`, `retention`, `transfers`, `children` - PII-rejecting |
+| `GoldenCase` | 4 | `split`, `profile`, `expected[]`, `annotators`, `cohen_kappa`, `adjudicated` |
+| `Report` | 5/7 | `applicability`, `findings[]`, `provenance`, `limitations`, `disclaimer`; derived `summary` |
+
+Three invariants are enforced by validators, not by convention:
+
+- a chunk whose `text` no longer matches its `sha256` cannot be loaded;
+- a `CONFLICT` needs two provisions from two different laws and a proof ending in
+  `verdict`;
+- `summary` and `confidence_band` are computed, so the API cannot disagree with the
+  findings.
+
+## 8. Process model
+
+**Incremental delivery with Agile practices.**
+
+- *Increments*: each phase ends in something runnable and committed. No phase is
+  "80% done but untestable".
+- *Sprints*: weekly in the 4-week plan; two 10-hour sprints in the 48-hour plan.
+- *Backlog*: the MUST/SHOULD/COULD table in `SCOPE.md` is the backlog, ordered.
+- *Definition of done*: code + test + a command that reproduces the claim + a line
+  in `docs/results/` if it is a measurement.
+- *Cadence artefacts*: `docs/DIARY.md` (one entry per working day: what I tried,
+  what broke, what I learned), a 5-minute retrospective at each sprint end, and a
+  demo of the running system - never a screenshot of code.
+- *Change control*: scope changes go through `SCOPE.md` with a date. During the 48
+  hours, a change request is answered "after v0.9".
+
+Why incremental here: the riskiest parts (PDF parsing, 3B extraction quality,
+8 GB memory) are unknowable until touched. Weekly increments keep the unknown
+surface small enough to absorb a bad surprise.
+
+---
+
+## Appendix A - four-person split (if the team option ever returns)
+
+| Person | Owns | Handoff artefact |
+| --- | --- | --- |
+| A | Phase 1 + 3: ingestion, chunking, extraction | `chunks.jsonl`, `predicates.jsonl` |
+| B | Phase 5 + 6: applicability, engine, confidence | `engine.py`, proof traces |
+| C | Phase 7 + frontend: API, dashboard | running app, API contract |
+| D | Phase 4 + 8: golden data, eval, baselines | `docs/results/`, kappa |
+
+Dependency spine: A -> B -> C, with D feeding B and C. Schema changes require A, B
+and C to agree in a PR comment before merge - which is exactly why the schemas were
+frozen on day one.
+
+## Phase 1 log (actual, 2026-11-27)
+
+Built and verified against the real documents, not a plan:
+
+| Document | Units | Chunks | Structural check |
+| --- | --- | --- | --- |
+| GDPR (Cellar XHTML) | 946 | 1,107 | 99 articles + 173 recitals, contiguous |
+| DPDP Act 2023 (PDF) | 280 | 290 | 44 sections, 1 Hindi line dropped |
+| DPDP Rules 2025 (PDF) | 128 | 178 | 23 rules + 7 schedules, 738 Hindi lines dropped |
+| CCPA (leginfo, saved by hand) | 541 | 588 | 46 sections, `1798.100` -> `1798.199.100`, strictly increasing |
+| **total** | 1,895 | **2,163** | max 200 tokens, none over budget |
+
+Three deviations from the plan, each for a reason:
+
+1. **GDPR comes from the Publications Office (Cellar), not eur-lex.europa.eu.**
+   EUR-Lex answers scripted requests with HTTP 202 and a JavaScript challenge; no
+   statute text. Cellar returns the same OJ XHTML. Both URLs are in SOURCES.md.
+2. **Points do not repeat their lead-in.** Repeating it would break the invariant
+   `document[char_start:char_end] == chunk.text`, which is what makes a citation
+   re-verifiable from the canonical text. The lead-in is its own chunk and the
+   point's `parent_chunk_id` points at it. The "repeat the lead-in" variant stays
+   as a Phase 2 ablation.
+3. **CCPA needs one manual step.** leginfo serves scripts HTTP 403 (Cloudflare).
+   The page was saved from a browser as `data/raw/ccpa.html` (366,041 B) and
+   recorded with `--record`, which hashed it without trusting any server reply.
+   The container id guessed from an older layout (`codeLawSectionNoHead`) does not
+   exist on the live page; the real one is `div#manylawsections`.
+
+Bugs found by the tests, each of which would have shipped silently:
+
+- a `Chunk` computed field (`header`) was written into `chunks.jsonl`, so the file
+  could not be read back (extra field forbidden);
+- Article 4's definitions all collided on `art_4_a` (three duplicate chunk ids)
+  because a numeric enumerator was not opening its own item;
+- after the first clause, later clauses lost their sub-rule parent (`r_2_b`);
+- a rule heading sharing a line with its first sub-rule swallowed that sub-rule;
+- the numbering chain restarted inside the First Schedule, mislabelling list items
+  as rules 6-13;
+- a fixed y-cut for running headers deleted the first body line of headerless
+  pages, which is how rule 6 lost its own heading.
+
+---
+
+## Phase 2 log (actual, 2026-11-28)
+
+Built and measured against the 2,163 chunks from Phase 1. No fine-tuning, no
+reranker, CPU only.
+
+### What was built
+
+- `retrieval/{__init__,embed,fusion,metrics,index,search}.py`
+- `scripts/build_index.py` (Chroma PersistentClient, ONNX MiniLM, cached embeddings)
+- `scripts/eval_retrieval.py` (25 frozen queries, 3 modes, bootstrap CIs)
+- `eval/queries.jsonl` (25 queries, labelled before any retrieval code)
+- `docs/results/retrieval_ablation.md` (committed, regenerated by the script)
+
+### Index
+
+- 2,163 vectors, 384-dim, cosine space, `all-MiniLM-L6-v2` (ONNX)
+- build: 310 s on the target laptop, embeddings cached in `var/embeddings.npy`
+- collection size verified == chunk count == 2,163
+
+### Ablation (N = 25, k = 10, RRF k = 60, pool = 50)
+
+| mode | hit@10 | recall@10 | MRR@10 | nDCG@10 |
+| --- | --- | --- | --- | --- |
+| dense | 0.80 | 0.80 | 0.49 | 0.57 |
+| bm25 | **0.96** | 0.96 | **0.75** | 0.80 |
+| hybrid | 0.96 | 0.96 | 0.72 | 0.78 |
+
+### Findings (and the honesty about them)
+
+1. **BM25 beat the dense retriever on this corpus, by a wide margin.**
+   0.75 vs 0.49 MRR. Statute text is full of identifiers ("r. 8(3)",
+   "1798.120(c)", "s. 8(5)") that a general-purpose encoder blurs and that
+   BM25 matches exactly. This is the expected behaviour, measured rather than
+   assumed.
+2. **Hybrid did not improve on BM25.** 0.72 vs 0.75 MRR (within the bootstrap
+   interval, given N = 25). The RRF fusion diluted BM25's exact matches with
+   dense noise. It is reported as *not* an improvement; no tuning was done to
+   make it one.
+3. **The dense retriever's failures are semantic, not lexical.** q01 (erasure
+   because no longer necessary) ranked `art_17_1` first but never `art_17_1_a`;
+   q08 (access) and q10 (impact assessment) returned recitals instead of articles.
+   q25 (notice at collection) returned nothing relevant in the top 10.
+4. **Confounds to state, not hide.** The queries are paraphrases of the statutes,
+   which favours lexical overlap; they were written by one author; N = 25. The
+   bootstrap intervals (2,000 resamples) are quoted in the report. A difference
+   below ~0.10 in MRR is not claimed as real.
+5. **Reranker and header ablation are planned, not measured.** No cross-encoder
+   (needs torch or an ONNX cross-encoder, deferred); the header switch exists but
+   was not ablated on this run.
+
+### Deviations from the plan
+
+- **No torch.** `sentence-transformers` was dropped in favour of chromadb's ONNX
+  build of the same model. Same weights, no training, ~80 MB instead of ~1.5 GB.
+- **Embeddings cached.** `var/embeddings.npy` + `var/embeddings.json`; a failed
+  insert or aborted run no longer costs five minutes of CPU.
+- **`requirements.txt` now pulls in `requirements-retrieval.txt`** instead of
+  pinning chromadb 0.5/0.7 (the installed version is 1.5.9).
+- **`retrieval/__init__.py` loads lazily** so importing `metrics` or `fusion`
+  does not require chromadb, numpy or onnxruntime (CI stays cheap).
+
+### Next
+
+Phase 3: predicate extraction with Ollama qwen2.5:3b, grounding check, and the
+predicates schema. No numbers to report yet.
+
+---
+
+## Phase 3 log (actual, 2026-11-29)
+
+One predicate per chunk, every evidence quote grounded as an exact substring of
+the chunk it cites, one retry on failure. No fine-tuning; qwen2.5:3b on CPU.
+
+### What was built
+
+- `extract/{grounding,prompt,llm,extractor}.py`
+- `scripts/extract_predicates.py` (`--limit`, `--model`, `--resume`/`--no-resume`)
+- `tests/test_grounding.py` (8 tests: normalisation, whitespace, offsets, misses)
+
+### Run (full corpus)
+
+| quantity | value |
+| --- | --- |
+| chunks | 2,163 |
+| predicates written | 1,957 |
+| failed (no predicate) | 206 |
+| failure rate | 9.5% |
+| first-attempt ok | 1,877 |
+| succeeded on retry | 75 |
+| wall clock | 155,106 s (43.1 h) |
+| model / prompt | qwen2.5:3b / v1.0 |
+| sampling | temperature 0, `num_predict` 256, `num_thread` 4 |
+
+The 43 h is wall clock on the target laptop, including periods when the machine
+slept; active generation was ~31-40 s/chunk. The 5 smoke predicates were reused
+by resume, so 1,877 + 75 + 5 = 1,957.
+
+### Validation (re-run over every row)
+
+- 1,957/1,957 parse as `Predicate` against the frozen schema
+- 1,957/1,957 evidence quotes re-grounded against their chunk text: **0 ungrounded**
+- **0** bad offsets, **0** duplicate predicate ids, **0** citation mismatches,
+  **0** missing chunks
+- coverage reconciles exactly: 1,957 + 206 = 2,163
+
+### Failure breakdown (206)
+
+| reason | count |
+| --- | --- |
+| grounding failed: quote not found | 199 |
+| ollama call timed out | 5 |
+| malformed / non-JSON output | 1 |
+| no predicate and no recorded failure | 1 |
+
+### Distribution of what was extracted
+
+| law | predicates |
+| --- | --- |
+| GDPR | 1,061 |
+| CCPA | 477 |
+| DPDP Act | 262 |
+| DPDP Rules | 157 |
+
+Modality: MUST 1,048 / MAY 626 / MUST_NOT 283. Median confidence 0.95; 336 rows
+below 0.5. Top actions: `process_personal_data` 286, `provide_notice` 229,
+`establish_legal_basis` 182, `respond_to_data_principal_request` 149,
+`transfer_personal_data_cross_border` 73, `erase_personal_data` 29.
+
+### Bugs found, and what they mean for Phase 5
+
+1. **Every optional field was silently dropped.** Ollama's schema-constrained
+decoding emits only keys in `required`, and the v1.0 schema required just seven
+fields. Result: `numeric` = 0, `exceptions` = 0, and all trigger fields absent
+across all 1,957 predicates. Fixed by listing every field in `required` (nullable
+fields allow `null`, arrays allow `[]`) and bumping the prompt to **v1.1**.
+2. **The erasure-vs-retention anchor is extracted but not machine-visible.**
+`gdpr:art_17_1_a` (action `erase_personal_data`) and `dpdp_rules:r_8_3` both
+have grounded predicates, but r. 8(3) was labelled `erase_personal_data` with
+no numeric constraint, even though its text says "retain ... for a minimum
+period of one year ... after which ... erased". Phase 5 cannot detect the
+CONFLICT until r. 8(3) carries `action=retain_personal_data` and
+`numeric.quantity=retention_days, op=">=", value=365`.
+3. **Closed vocabularies were not adhered to.** 842/1,957 actions fell back to
+`unclassified` (the model also emitted values like "notify", "classified",
+"provide_consent"), and 1,905/1,957 data categories collapsed to
+`any_personal_data` (including "unclassified"/"unchanged"). Normalisation
+kept the schema valid but loses signal; v1.1 tells the model to emit exact
+strings only.
+4. **The failure log was double-counted.** Two extraction processes ran
+concurrently against one Ollama instance, so each appended to the same file:
+402 lines for 223 unique chunks. Reconciled to the 206 chunks that genuinely
+have no predicate. Only one run at a time from now on.
+5. **Predicates were written only at the end of the run.** Fixed: each predicate
+is appended the moment it passes grounding, so a crash loses at most one row.
+
+### Deviations from the plan
+
+- **`num_predict` capped at 256 and `num_thread` 4** to bound per-chunk time.
+- **On-disk cache keyed by prompt hash**; resume is free for completed chunks.
+- **No `ollama` Python package**; a small urllib client keeps the dependency set
+  unchanged.
+
+### Next (required before Phase 5)
+
+Re-extract with prompt **v1.1** so numeric/exceptions/triggers are populated.
+A full re-run is ~43 h; the cheap first pass is the **82 chunks that mention a
+duration** (the numeric candidates) plus the **206 failures**. The anchor chunk
+`dpdp_rules:r_8_3` must come out as `retain_personal_data` with
+`retention_days >= 365`, or the CONFLICT rule must not be claimed as working.

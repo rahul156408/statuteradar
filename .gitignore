@@ -1,0 +1,40 @@
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- raw law files are NEVER committed (provenance lives in SOURCES.md) ----
+# The manifest IS committed: it is the provenance record the ingest script
+# verifies against. Only the statute files themselves are ignored.
+data/raw/*
+!data/raw/manifest.json
+!data/raw/.gitkeep
+
+# ---- generated artefacts ----
+var/
+*.sqlite3
+*.db
+chroma/
+llm_cache/
+
+# ---- frontend ----
+web/node_modules/
+web/dist/
+web/.vite/
+*.local
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/

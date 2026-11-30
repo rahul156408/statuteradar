@@ -1,0 +1,17 @@
+# Full stack. Ranges, not exact pins: freeze once it works with
+# `python -m pip freeze > requirements.lock.txt` and commit the lock file.
+#
+# No torch and no sentence-transformers: Phase 2 embeddings come from chromadb's
+# ONNX build of all-MiniLM-L6-v2, which is ~80 MB and runs on CPU. That is the
+# difference between a 2 GB install and a 200 MB one on an 8 GB laptop.
+-r requirements-ingest.txt
+-r requirements-retrieval.txt
+
+# --- Phase 3: local LLM ---
+ollama>=0.3,<1
+# Optional comparison baseline only (Phase 8). Safe to comment out if unused.
+google-genai>=0.3,<1
+
+# --- Phase 7: API ---
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1

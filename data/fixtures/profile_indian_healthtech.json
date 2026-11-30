@@ -1,0 +1,60 @@
+{
+  "profile_id": "profile_indian_healthtech",
+  "created_at": "2026-11-27T08:30:00Z",
+  "organisation": {
+    "name": "Aarogya Health Technologies Pvt Ltd",
+    "sector": "digital_health",
+    "employee_band": "51-250",
+    "establishment_countries": ["IN", "IE"]
+  },
+  "user_countries": ["IN", "DE", "FR", "NL", "US"],
+  "processing": [
+    {
+      "category": "health",
+      "purposes": ["teleconsultation", "care_coordination"],
+      "includes_children": true
+    },
+    {
+      "category": "identity",
+      "purposes": ["account_creation", "age_assurance"],
+      "includes_children": true
+    },
+    {
+      "category": "traffic_data",
+      "purposes": ["security_monitoring", "fraud_detection"],
+      "includes_children": false
+    }
+  ],
+  "storage": [
+    { "category": "health", "country": "IN", "system": "primary_ehr" },
+    { "category": "identity", "country": "IN", "system": "identity_service" },
+    { "category": "traffic_data", "country": "IE", "system": "edge_logs" }
+  ],
+  "retention": [
+    { "category": "health", "days": 2555, "reason": "clinical_records_policy" },
+    { "category": "traffic_data", "days": 365, "reason": "security_logs" }
+  ],
+  "transfers": [
+    {
+      "category": "health",
+      "from_country": "IE",
+      "to_country": "IN",
+      "mechanism": "sccs",
+      "recipient": "Aarogya data platform, Pune"
+    },
+    {
+      "category": "identity",
+      "from_country": "IN",
+      "to_country": "US",
+      "mechanism": "contract",
+      "recipient": "US analytics sub-processor"
+    }
+  ],
+  "children": {
+    "processes_children_data": true,
+    "youngest_subject_age": 13,
+    "age_assurance": "self_declared",
+    "parental_consent": "none"
+  },
+  "notes": "Case study: Indian health-tech with EU and US users, paediatric teleconsultation."
+}

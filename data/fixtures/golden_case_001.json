@@ -1,0 +1,71 @@
+{
+  "case_id": "case_indian_healthtech_eu_users",
+  "split": "dev",
+  "profile": {
+    "profile_id": "profile_indian_healthtech",
+    "created_at": "2026-11-27T08:30:00Z",
+    "organisation": {
+      "name": "Aarogya Health Technologies Pvt Ltd",
+      "sector": "digital_health",
+      "employee_band": "51-250",
+      "establishment_countries": ["IN", "IE"]
+    },
+    "user_countries": ["IN", "DE", "FR", "NL", "US"],
+    "processing": [
+      {
+        "category": "health",
+        "purposes": ["teleconsultation", "care_coordination"],
+        "includes_children": true
+      },
+      {
+        "category": "traffic_data",
+        "purposes": ["security_monitoring"],
+        "includes_children": false
+      }
+    ],
+    "storage": [{ "category": "health", "country": "IN", "system": "primary_ehr" }],
+    "retention": [{ "category": "health", "days": 2555, "reason": "clinical_records_policy" }],
+    "transfers": [
+      {
+        "category": "health",
+        "from_country": "IE",
+        "to_country": "IN",
+        "mechanism": "sccs",
+        "recipient": "Aarogya data platform"
+      }
+    ],
+    "children": {
+      "processes_children_data": true,
+      "youngest_subject_age": 13,
+      "age_assurance": "self_declared",
+      "parental_consent": "none"
+    },
+    "notes": "Case study profile."
+  },
+  "expected": [
+    {
+      "category": "erasure_vs_retention",
+      "label": "CONFLICT",
+      "law_a": "GDPR",
+      "provision_a": "GDPR Art. 17(1)(a)",
+      "law_b": "DPDP_RULES",
+      "provision_b": "DPDP Rules 2025, r. 8(3)",
+      "rationale": "Erasure without undue delay against a one-year retention floor; no shared retention period exists.",
+      "must_detect": true
+    },
+    {
+      "category": "children_consent",
+      "label": "COMPATIBLE",
+      "law_a": "DPDP_RULES",
+      "provision_a": "DPDP Rules 2025, r. 10(1)",
+      "law_b": "CCPA",
+      "provision_b": "Cal. Civ. Code s. 1798.120(c)",
+      "rationale": "Verifiable parental consent below 18 satisfies California's opt-in for under-16s.",
+      "must_detect": true
+    }
+  ],
+  "annotators": ["annotator_1", "annotator_2"],
+  "adjudicated": true,
+  "cohen_kappa": null,
+  "notes": "Kappa is null until both annotators have labelled the full dev split; schema enforces that."
+}

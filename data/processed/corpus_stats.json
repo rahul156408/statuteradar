@@ -1,0 +1,51 @@
+{
+  "max_tokens": 200,
+  "schema_version": "1.0.0",
+  "sources": {
+    "ccpa": {
+      "chars": 167321,
+      "chunks": 588,
+      "chunks_over_budget": 0,
+      "sections": 46,
+      "tokens_max": 200,
+      "tokens_median": 66,
+      "tokens_p95": 186,
+      "units": 541
+    },
+    "dpdp_act": {
+      "chars": 58541,
+      "chunks": 290,
+      "chunks_over_budget": 0,
+      "devanagari_lines_dropped": 1,
+      "sections": 44,
+      "tokens_max": 200,
+      "tokens_median": 45,
+      "tokens_p95": 151,
+      "units": 280
+    },
+    "dpdp_rules": {
+      "chars": 58109,
+      "chunks": 178,
+      "chunks_over_budget": 0,
+      "devanagari_lines_dropped": 738,
+      "rules": 23,
+      "schedules": 7,
+      "tokens_max": 200,
+      "tokens_median": 79,
+      "tokens_p95": 190,
+      "units": 128
+    },
+    "gdpr": {
+      "articles": 99,
+      "chars": 335998,
+      "chunks": 1107,
+      "chunks_over_budget": 0,
+      "recitals": 173,
+      "tokens_max": 200,
+      "tokens_median": 73,
+      "tokens_p95": 185,
+      "units": 946
+    }
+  },
+  "total_chunks": 2163
+}

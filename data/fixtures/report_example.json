@@ -1,0 +1,286 @@
+{
+  "applicability": [
+    {
+      "law": "GDPR",
+      "reasons": [
+        "EU users in DE, FR, NL",
+        "establishment in IE"
+      ],
+      "status": "applies"
+    },
+    {
+      "law": "DPDP_ACT",
+      "reasons": [
+        "established in IN",
+        "data principals located in IN"
+      ],
+      "status": "applies"
+    },
+    {
+      "law": "DPDP_RULES",
+      "reasons": [
+        "Rule 8(3) is scheduled to commence on 2027-05-13, after this report date"
+      ],
+      "status": "uncertain"
+    },
+    {
+      "law": "CCPA",
+      "reasons": [
+        "consumers resident in California in user_countries"
+      ],
+      "status": "applies"
+    }
+  ],
+  "findings": [
+    {
+      "category": "erasure_vs_retention",
+      "confidence": 0.82,
+      "confidence_components": {
+        "applicability": 0.7,
+        "extraction": 0.84,
+        "retrieval": 0.91
+      },
+      "explanation": "For a record no longer needed for its purpose, GDPR requires erasure without undue delay, while DPDP Rules 2025 require keeping the same record for at least one year. No retention period satisfies both. The GDPR legal-obligation exception is limited to Union or Member State law, so it cannot absorb the Indian floor.",
+      "finding_id": "f_001",
+      "human_review_required": true,
+      "label": "CONFLICT",
+      "proof": [
+        {
+          "citations": [
+            "GDPR Art. 17(1)(a)",
+            "DPDP Rules 2025, r. 8(3)"
+          ],
+          "kind": "select",
+          "statement": "Both provisions were retrieved for data category any_personal_data and action pair (erase, retain).",
+          "step": 1,
+          "values": [
+            "erase_personal_data",
+            "retain_personal_data"
+          ]
+        },
+        {
+          "citations": [
+            "GDPR Art. 17(1)(a)",
+            "DPDP Rules 2025, r. 8(3)"
+          ],
+          "kind": "normalise",
+          "statement": "Retention is expressed on a single axis: minimum days after processing.",
+          "step": 2,
+          "values": [
+            "gdpr: unbounded_max",
+            "dpdp: min 365 days"
+          ]
+        },
+        {
+          "citations": [],
+          "kind": "applicability",
+          "statement": "The firm is established in IN and IE and has users in both jurisdictions, so both obligations bind the same processing.",
+          "step": 3,
+          "values": [
+            "establishment IN, IE",
+            "users IN, DE, FR, NL, US"
+          ]
+        },
+        {
+          "citations": [
+            "GDPR Art. 17(3)(b)"
+          ],
+          "kind": "exception",
+          "statement": "GDPR Art. 17(3)(b) excuses retention required by Union or Member State law. An Indian statutory retention floor is neither, so the exception does not apply.",
+          "step": 4,
+          "values": [
+            "exception gdpr_17_3_b: not satisfied"
+          ]
+        },
+        {
+          "citations": [
+            "GDPR Art. 17(1)(a)",
+            "DPDP Rules 2025, r. 8(3)"
+          ],
+          "kind": "intersect",
+          "statement": "Allowed retention intervals are [0 days, no longer necessary] and [365 days, ...]. The intersection is empty.",
+          "step": 5,
+          "values": [
+            "empty intersection"
+          ]
+        },
+        {
+          "citations": [
+            "GDPR Art. 17(1)(a)",
+            "DPDP Rules 2025, r. 8(3)"
+          ],
+          "kind": "verdict",
+          "statement": "CONFLICT: no single retention period satisfies both obligations for the same record.",
+          "step": 6,
+          "values": [
+            "CONFLICT"
+          ]
+        }
+      ],
+      "provisions": [
+        {
+          "chunk_id": "gdpr:art_17_1_a",
+          "citation": "GDPR Art. 17(1)(a)",
+          "law": "GDPR",
+          "predicate_id": "pred_gdpr_17_1_a_erase",
+          "quote": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed"
+        },
+        {
+          "chunk_id": "dpdp_rules:rule_8_3",
+          "citation": "DPDP Rules 2025, r. 8(3)",
+          "law": "DPDP_RULES",
+          "predicate_id": "pred_dpdp_r8_3_retain",
+          "quote": "for a minimum period of one year from the date of such processing"
+        }
+      ]
+    },
+    {
+      "category": "children_consent",
+      "confidence": 0.71,
+      "confidence_components": {
+        "applicability": 0.55,
+        "extraction": 0.79,
+        "retrieval": 0.83
+      },
+      "explanation": "The two laws differ in who may consent for a 13-16 year old, but a single action - obtaining verifiable parental consent for every user under 18 - satisfies both. Differences that collapse under the stricter rule are COMPATIBLE, not CONFLICT.",
+      "finding_id": "f_002",
+      "human_review_required": true,
+      "label": "COMPATIBLE",
+      "proof": [
+        {
+          "citations": [
+            "DPDP Rules 2025, r. 10(1)",
+            "Cal. Civ. Code s. 1798.120(c)"
+          ],
+          "kind": "select",
+          "statement": "Both provisions govern consent for minors' data, so they touch the same situation.",
+          "step": 1,
+          "values": [
+            "obtain_parental_consent",
+            "obtain_consent"
+          ]
+        },
+        {
+          "citations": [
+            "DPDP Rules 2025, r. 10(1)",
+            "Cal. Civ. Code s. 1798.120(c)"
+          ],
+          "kind": "intersect",
+          "statement": "India requires verifiable parental consent below 18; California allows the 13-16 year old to authorise themselves. Parental consent below 18 also satisfies California's requirement.",
+          "step": 2,
+          "values": [
+            "stricter rule: verifiable parental consent below 18"
+          ]
+        },
+        {
+          "citations": [
+            "DPDP Rules 2025, r. 10(1)",
+            "Cal. Civ. Code s. 1798.120(c)"
+          ],
+          "kind": "verdict",
+          "statement": "COMPATIBLE: adopting the stricter Indian rule satisfies both.",
+          "step": 3,
+          "values": [
+            "COMPATIBLE"
+          ]
+        }
+      ],
+      "provisions": [
+        {
+          "chunk_id": "dpdp_rules:rule_10_1",
+          "citation": "DPDP Rules 2025, r. 10(1)",
+          "law": "DPDP_RULES",
+          "predicate_id": "pred_dpdp_r10_1_parental_consent",
+          "quote": "verifiable consent of the parent is obtained before the processing of any personal data of a child"
+        },
+        {
+          "chunk_id": "ccpa:1798_120_c",
+          "citation": "Cal. Civ. Code s. 1798.120(c)",
+          "law": "CCPA",
+          "predicate_id": "pred_ccpa_1798_120_c_optin",
+          "quote": "the consumer, in the case of consumers at least 13 years of age and less than 16 years of age, or the consumer's parent or guardian, in the case of consumers who are less than 13 years of age, has affirmatively authorized"
+        }
+      ]
+    },
+    {
+      "category": "other",
+      "confidence": 0.64,
+      "confidence_components": {
+        "applicability": 0.5,
+        "extraction": 0.7,
+        "retrieval": 0.75
+      },
+      "explanation": "The obligations regulate different things, so complying with one says nothing about the other.",
+      "finding_id": "f_003",
+      "human_review_required": false,
+      "label": "INDEPENDENT",
+      "proof": [
+        {
+          "citations": [
+            "GDPR Art. 37(1)",
+            "Cal. Civ. Code s. 1798.135"
+          ],
+          "kind": "select",
+          "statement": "A DPO appointment duty and a notice duty were retrieved, but they act on different variables.",
+          "step": 1,
+          "values": [
+            "appoint_dpo",
+            "provide_notice"
+          ]
+        },
+        {
+          "citations": [
+            "GDPR Art. 37(1)",
+            "Cal. Civ. Code s. 1798.135"
+          ],
+          "kind": "verdict",
+          "statement": "INDEPENDENT: appointing a DPO and posting an opt-out notice are jointly satisfiable with no interaction.",
+          "step": 2,
+          "values": [
+            "INDEPENDENT"
+          ]
+        }
+      ],
+      "provisions": [
+        {
+          "chunk_id": "gdpr:art_37_1",
+          "citation": "GDPR Art. 37(1)",
+          "law": "GDPR",
+          "predicate_id": "pred_gdpr_37_1_dpo",
+          "quote": "The controller and the processor shall designate a data protection officer"
+        },
+        {
+          "chunk_id": "ccpa:1798_135",
+          "citation": "Cal. Civ. Code s. 1798.135",
+          "law": "CCPA",
+          "predicate_id": "pred_ccpa_1798_135_notice",
+          "quote": "shall provide notice to consumers"
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-11-27T10:15:00Z",
+  "llm": {
+    "cache": "hit",
+    "model": "qwen2.5:3b",
+    "temperature": "0.0"
+  },
+  "profile_id": "profile_indian_healthtech",
+  "profile_sha256": "7d5ab316884303794a128ce2932f0878b2f12531a9728d6a99486823b9255e1e",
+  "provenance": [
+    {
+      "chunk_id": "gdpr:art_17_1_a",
+      "citation": "GDPR Art. 17(1)(a)",
+      "law": "GDPR",
+      "quote": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed"
+    },
+    {
+      "chunk_id": "dpdp_rules:rule_8_3",
+      "citation": "DPDP Rules 2025, r. 8(3)",
+      "law": "DPDP_RULES",
+      "quote": "for a minimum period of one year from the date of such processing"
+    }
+  ],
+  "report_id": "rpt_20261127_001",
+  "tool_version": "0.1.0"
+}

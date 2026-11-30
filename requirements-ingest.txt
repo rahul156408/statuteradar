@@ -1,0 +1,7 @@
+-r requirements-min.txt
+
+# Phase 1 - parsing and validation of the four official documents.
+beautifulsoup4>=4.12,<5
+lxml>=5.2,<6
+pdfplumber>=0.11,<1
+pypdf>=5.0,<6
