@@ -1,0 +1,77 @@
+"""Phase 4 - integrity checks on the golden dataset artefact.
+
+These do not test the engine. They stop a case being committed with a duplicate
+id, a missing split, a silent case that nobody explained, or an expectation for a
+rule the engine does not implement - which would silently become an eval failure
+that is really an annotation bug.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from statuteradar.schemas import (  # noqa: E402
+    FindingCategory,
+    GoldenCase,
+    Label,
+)
+
+GOLDEN = Path(__file__).resolve().parents[1] / "data" / "golden" / "cases.jsonl"
+
+# The two rules in reason/engine.py. Nothing else can be detected today, so an
+# expectation in any other category would be unscoreable rather than wrong.
+ENGINE_CATEGORIES = {
+    FindingCategory.ERASURE_VS_RETENTION,
+    FindingCategory.CHILDREN_CONSENT,
+}
+
+
+def load_cases() -> list[GoldenCase]:
+    lines = [line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [GoldenCase.model_validate(json.loads(line)) for line in lines]
+
+
+def test_cases_parse_and_ids_are_unique():
+    cases = load_cases()
+    assert cases, "the golden dataset is empty"
+    ids = [case.case_id for case in cases]
+    assert len(ids) == len(set(ids)), f"duplicate case_id in {ids}"
+
+
+def test_both_splits_exist():
+    splits = {case.split for case in load_cases()}
+    assert splits == {"dev", "test"}, splits
+
+
+def test_expectations_stay_inside_the_engine():
+    for case in load_cases():
+        for expected in case.expected:
+            assert expected.category in ENGINE_CATEGORIES, (
+                f"{case.case_id}: {expected.category.value} has no rule in the engine"
+            )
+
+
+def test_silent_cases_say_why():
+    for case in load_cases():
+        if not case.expected:
+            assert case.notes, f"{case.case_id}: an empty expectation needs a written reason"
+
+
+def test_conflict_and_compatible_expectations_are_both_present():
+    labels = {
+        expected.label
+        for case in load_cases()
+        for expected in case.expected
+    }
+    assert Label.CONFLICT in labels
+    assert Label.COMPATIBLE in labels
+
+
+def test_kappa_is_only_recorded_with_two_annotators():
+    for case in load_cases():
+        if case.cohen_kappa is not None:
+            assert len(case.annotators) >= 2, case.case_id

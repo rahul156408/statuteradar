@@ -533,3 +533,35 @@ finding from `predicates.jsonl` until the v1.1 re-run is merged in.
 The v1.1 subset run started 2026-11-30: 363 chunks (96 duration-bearing, 81
 retention/erasure, 206 previously failed), writing to `var/predicates_v11.jsonl`
 so the corpus file is untouched until `scripts/merge_predicates.py` validates it.
+
+## Phase 4 log (draft, 2026-11-30)
+
+Golden dataset started while the v1.1 extraction runs. `data/golden/cases.jsonl`
+holds 12 synthetic cases (7 dev, 5 test), 10 expected findings (5 CONFLICT, 5
+COMPATIBLE) and 3 cases that expect silence. `docs/GOLDEN_GUIDE.md` is the
+labelling procedure; `tests/test_golden_cases.py` refuses a case with a duplicate
+id, a missing split, an unexplained silence, or an expectation in a category no
+rule implements.
+
+Four things the drafting exercise exposed, all of them now written down rather
+than worked around:
+
+1. `INDEPENDENT` is unreachable - no code path emits it. "No interaction" is
+   recorded as `"expected": []` (expected silence), and Phase 8 must report that
+   as a design limit, not as 0/0 accuracy.
+2. The engine pairs *every* erasure predicate with the retention floor, and
+   several GDPR Art. 17 sub-provisions are classified ERASE, so one profile emits
+   duplicate findings on the same axis. The golden set names the canonical
+   provision; duplicates must be counted as a separate rate. Dedup is a Phase 5.1
+   candidate.
+3. `ExpectedFinding` has no data-category field, so a case with one CONFLICT and
+   one COMPATIBLE on the same law pair identifies its rows only by label. Fixing
+   that is a `SCHEMA_VERSION` bump, so it waits for a decision.
+4. The shipped case study profile still yields COMPATIBLE only, confirming the
+   open scope question: without a category retained below 365 days there is no
+   reproducible anchor CONFLICT. The draft set supplies that category (contact,
+   180 days) in a *new* synthetic profile rather than editing the case study.
+
+Not done: second annotator, adjudication, kappa (N would be 7 - too small to
+mean anything), and 5+ genuinely different conflict cases needed to reach the
+plan's ratio.
