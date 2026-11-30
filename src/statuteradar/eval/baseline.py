@@ -86,6 +86,29 @@ class CandidatePair:
     text_b: str
 
 
+def shared_categories(erase: Predicate, retain: Predicate, case: GoldenCase) -> list:
+    """Categories on which both provisions bite this profile and retention is declared.
+
+    This is `reason.engine`'s gate, not a looser one. The engine only compares an
+    erasure duty with a retention floor when they bind the *same* data category of
+    the profile, and only when the organisation declared how long it keeps that
+    category. A candidate rule without that gate hands the baselines pairs the
+    engine would never emit - e.g. a traffic-data floor against a contact-only
+    profile - which inflates their false positives and makes the comparison
+    flattering to the engine. Fairness runs the other way here.
+    """
+    from statuteradar.reason.engine import effective_categories, necessity_horizon_days
+
+    on_retain = effective_categories(case.profile, retain)
+    on_erase = set(effective_categories(case.profile, erase))
+    return [
+        category
+        for category in on_retain
+        if category in on_erase
+        and necessity_horizon_days(case.profile, category) is not None
+    ]
+
+
 def candidate_pairs(
     case: GoldenCase, predicates: list[Predicate], chunks: dict[str, str]
 ) -> list[CandidatePair]:
@@ -93,7 +116,8 @@ def candidate_pairs(
 
     Same selection as `reason.engine`: an ERASE predicate paired with every
     retention floor of a different law, one pair per law combination so the model
-    answers each question once.
+    answers each question once, and only where both provisions bind a category the
+    profile actually declares a retention period for.
     """
     from statuteradar.reason.applicability import applicability_for
     from statuteradar.schemas import ApplicabilityStatus
@@ -120,6 +144,8 @@ def candidate_pairs(
     for erase in sorted(erasures, key=lambda p: (p.law.value, p.chunk_id)):
         for retain in sorted(floors, key=lambda p: (p.law.value, p.chunk_id)):
             if erase.law is retain.law:
+                continue
+            if not shared_categories(erase, retain, case):
                 continue
             key = (erase.law.value, retain.law.value)
             if key in pairs:

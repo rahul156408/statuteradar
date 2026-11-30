@@ -1,0 +1,548 @@
+{
+  "predicates_in_input": 1957,
+  "overall": {
+    "split": "all",
+    "cases": 17,
+    "cases_with_expectations": 15,
+    "silent_cases": 2,
+    "silent_correct": 2,
+    "expected_findings": 16,
+    "engine_findings": 27,
+    "true_positives": 10,
+    "false_positives": 17,
+    "false_positives_labelled": 3,
+    "false_negatives": 6,
+    "duplicates": 0,
+    "spurious": 0,
+    "unlabelled": 14,
+    "wrong_label": 3,
+    "precision_strict": 0.3704,
+    "precision_dedup": 0.3704,
+    "precision_labelled": 0.7692,
+    "recall": 0.625,
+    "f1": 0.4651,
+    "citation_exact": 2,
+    "citation_rate": 0.2,
+    "exact_cases": 2,
+    "blocked_cases": 2
+  },
+  "splits": {
+    "dev": {
+      "split": "dev",
+      "cases": 10,
+      "cases_with_expectations": 9,
+      "silent_cases": 1,
+      "silent_correct": 1,
+      "expected_findings": 9,
+      "engine_findings": 17,
+      "true_positives": 6,
+      "false_positives": 11,
+      "false_positives_labelled": 2,
+      "false_negatives": 3,
+      "duplicates": 0,
+      "spurious": 0,
+      "unlabelled": 9,
+      "wrong_label": 2,
+      "precision_strict": 0.3529,
+      "precision_dedup": 0.3529,
+      "precision_labelled": 0.75,
+      "recall": 0.6667,
+      "f1": 0.4615,
+      "citation_exact": 2,
+      "citation_rate": 0.3333,
+      "exact_cases": 1,
+      "blocked_cases": 1
+    },
+    "test": {
+      "split": "test",
+      "cases": 7,
+      "cases_with_expectations": 6,
+      "silent_cases": 1,
+      "silent_correct": 1,
+      "expected_findings": 7,
+      "engine_findings": 10,
+      "true_positives": 4,
+      "false_positives": 6,
+      "false_positives_labelled": 1,
+      "false_negatives": 3,
+      "duplicates": 0,
+      "spurious": 0,
+      "unlabelled": 5,
+      "wrong_label": 1,
+      "precision_strict": 0.4,
+      "precision_dedup": 0.4,
+      "precision_labelled": 0.8,
+      "recall": 0.5714,
+      "f1": 0.4706,
+      "citation_exact": 0,
+      "citation_rate": 0.0,
+      "exact_cases": 1,
+      "blocked_cases": 1
+    }
+  },
+  "cases": [
+    {
+      "case_id": "case_anchor_contact_180d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_ccpa_support_90d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 1,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_traffic_at_floor_365d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_health_2555d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [
+        "COMPATIBLE GDPR/DPDP_RULES (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
+      ],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [
+        "COMPATIBLE expected, engine said CONFLICT (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
+      ],
+      "blocked": []
+    },
+    {
+      "case_id": "case_india_only_180d",
+      "split": "dev",
+      "expected": 1,
+      "found": 1,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [
+        "COMPATIBLE DPDP_ACT/DPDP_RULES (DPDP Act 2023, s. 8(7)(a) vs DPDP Rules 2025, r. 8(3))"
+      ],
+      "spurious": [],
+      "unlabelled": [],
+      "wrong_label": [
+        "COMPATIBLE expected, engine said CONFLICT (DPDP Act 2023, s. 8(7)(a) vs DPDP Rules 2025, r. 8(3))"
+      ],
+      "blocked": []
+    },
+    {
+      "case_id": "case_undeclared_retention",
+      "split": "dev",
+      "expected": 0,
+      "found": 0,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "silent",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_children_dpdp_vs_ccpa",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [
+        "COMPATIBLE DPDP_RULES/CCPA (DPDP Rules 2025, r. 10(1) vs CCPA s. 1798.120(c))"
+      ],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT CCPA s. 1798.105(a) vs DPDP Rules 2025, r. 8(3)",
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": [
+        "DPDP Rules 2025, r. 10(1): consent predicate has no numeric, so it has no age",
+        "CCPA s. 1798.120(c): consent predicate has no numeric, so it has no age"
+      ]
+    },
+    {
+      "case_id": "case_eu_only_180d",
+      "split": "test",
+      "expected": 0,
+      "found": 0,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "silent",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_multi_category_mixed",
+      "split": "test",
+      "expected": 2,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [
+        "COMPATIBLE GDPR/DPDP_RULES (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
+      ],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_boundary_364d",
+      "split": "test",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_children_gdpr_vs_ccpa",
+      "split": "test",
+      "expected": 1,
+      "found": 0,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [
+        "COMPATIBLE GDPR/CCPA (GDPR Art. 8(1) vs CCPA s. 1798.120(c))"
+      ],
+      "spurious": [],
+      "unlabelled": [],
+      "wrong_label": [],
+      "blocked": [
+        "GDPR Art. 8(1): consent predicate has no numeric, so it has no age",
+        "CCPA s. 1798.120(c): consent predicate has no numeric, so it has no age"
+      ]
+    },
+    {
+      "case_id": "case_financial_30d",
+      "split": "test",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_gdpr_withdrawal_credentials_60d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_gdpr_17_3_b_eu_only_150d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_ccpa_legal_obligation_150d",
+      "split": "dev",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 1,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_gdpr_unlawful_biometric_90d",
+      "split": "test",
+      "expected": 1,
+      "found": 2,
+      "matched": 1,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [],
+      "spurious": [],
+      "unlabelled": [
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
+      ],
+      "wrong_label": [],
+      "blocked": []
+    },
+    {
+      "case_id": "case_gdpr_logs_floor_r6_1_e_200d",
+      "split": "test",
+      "expected": 1,
+      "found": 2,
+      "matched": 0,
+      "citation_exact": 0,
+      "duplicates": 0,
+      "verdict": "off",
+      "missed": [
+        "CONFLICT GDPR/DPDP_RULES (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 6(1)(e))"
+      ],
+      "spurious": [],
+      "unlabelled": [
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+      ],
+      "wrong_label": [
+        "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 6(1)(e))"
+      ],
+      "blocked": []
+    }
+  ],
+  "embedding_model": "nomic-embed-text",
+  "rule": {
+    "threshold": 0.7015,
+    "conflict_when": "high similarity"
+  },
+  "error_floor_text_only": 2,
+  "law_pairs": {
+    "DPDP_ACT, DPDP_RULES": {
+      "citations": "DPDP Act 2023, s. 12(1) / DPDP Rules 2025, r. 8(3)",
+      "similarity": 0.7872,
+      "conflict_cases": 0,
+      "compatible_cases": 1,
+      "unlabelled_cases": 13,
+      "b2_label": "CONFLICT"
+    },
+    "DPDP_RULES, GDPR": {
+      "citations": "GDPR Art. 17(1) / DPDP Rules 2025, r. 8(3)",
+      "similarity": 0.7615,
+      "conflict_cases": 7,
+      "compatible_cases": 2,
+      "unlabelled_cases": 0,
+      "b2_label": "CONFLICT"
+    },
+    "CCPA, DPDP_RULES": {
+      "citations": "CCPA s. 1798.105(a) / DPDP Rules 2025, r. 8(3)",
+      "similarity": 0.7015,
+      "conflict_cases": 2,
+      "compatible_cases": 0,
+      "unlabelled_cases": 1,
+      "b2_label": "CONFLICT"
+    }
+  },
+  "dev_sweep": [
+    {
+      "threshold": 0.6796,
+      "conflict_when_high": true,
+      "f1": 0.3846,
+      "precision": 0.2941,
+      "recall": 0.5556
+    },
+    {
+      "threshold": 0.6796,
+      "conflict_when_high": false,
+      "f1": 0.2308,
+      "precision": 0.1765,
+      "recall": 0.3333
+    },
+    {
+      "threshold": 0.6796,
+      "conflict_when_high": true,
+      "f1": 0.3846,
+      "precision": 0.2941,
+      "recall": 0.5556
+    },
+    {
+      "threshold": 0.6796,
+      "conflict_when_high": false,
+      "f1": 0.2308,
+      "precision": 0.1765,
+      "recall": 0.3333
+    },
+    {
+      "threshold": 0.6799,
+      "conflict_when_high": true,
+      "f1": 0.3846,
+      "precision": 0.2941,
+      "recall": 0.5556
+    },
+    {
+      "threshold": 0.6799,
+      "conflict_when_high": false,
+      "f1": 0.2308,
+      "precision": 0.1765,
+      "recall": 0.3333
+    },
+    {
+      "threshold": 0.7015,
+      "conflict_when_high": true,
+      "f1": 0.4615,
+      "precision": 0.3529,
+      "recall": 0.6667
+    },
+    {
+      "threshold": 0.7015,
+      "conflict_when_high": false,
+      "f1": 0.1538,
+      "precision": 0.1176,
+      "recall": 0.2222
+    },
+    {
+      "threshold": 0.7615,
+      "conflict_when_high": true,
+      "f1": 0.3077,
+      "precision": 0.2353,
+      "recall": 0.4444
+    },
+    {
+      "threshold": 0.7615,
+      "conflict_when_high": false,
+      "f1": 0.3077,
+      "precision": 0.2353,
+      "recall": 0.4444
+    },
+    {
+      "threshold": 0.7872,
+      "conflict_when_high": true,
+      "f1": 0.1538,
+      "precision": 0.1176,
+      "recall": 0.2222
+    },
+    {
+      "threshold": 0.7872,
+      "conflict_when_high": false,
+      "f1": 0.4615,
+      "precision": 0.3529,
+      "recall": 0.6667
+    },
+    {
+      "threshold": 0.7872,
+      "conflict_when_high": true,
+      "f1": 0.2308,
+      "precision": 0.1765,
+      "recall": 0.3333
+    },
+    {
+      "threshold": 0.7872,
+      "conflict_when_high": false,
+      "f1": 0.3846,
+      "precision": 0.2941,
+      "recall": 0.5556
+    }
+  ],
+  "oracle": {
+    "rule": {
+      "threshold": 0.7872,
+      "conflict_when": "low similarity"
+    },
+    "f1": 0.5116,
+    "precision": 0.4074,
+    "recall": 0.6875,
+    "tp": 11,
+    "fp": 16,
+    "fn": 5
+  },
+  "auc_similarity_as_conflict": 0.42592592592592593,
+  "pair_counts": {
+    "candidate_pairs": 27,
+    "conflict_pairs": 9,
+    "compatible_pairs": 3,
+    "unlabelled_pairs": 14,
+    "ambiguous_pairs": 1
+  },
+  "test_split": {
+    "f1": 0.4706,
+    "precision": 0.4,
+    "recall": 0.5714
+  }
+}

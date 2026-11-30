@@ -9,15 +9,17 @@ Answered 17/17 cases. Predicates on disk: 1957; candidate pairs and provision te
 | system | cases | expected | TP | FP | dup | unlabelled | FN | precision (all) | precision (labelled axes) | recall | F1 | exact cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | engine | 17 | 16 | 14 | 19 | 2 | 17 | 2 | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 |
-| B1 (qwen2.5:3b) | 17 | 16 | 4 | 25 | 0 | 16 | 12 | 13.8% | 30.8% | 25.0% | 17.8% | 1/17 |
+| B1 (qwen2.5:3b) | 17 | 16 | 4 | 23 | 0 | 14 | 12 | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 |
 
 Both systems are held to the same two labels. The pilot prompt also offered `INDEPENDENT`; the model answered `INDEPENDENT` on all four pairs of the first two cases, i.e. it declined the question, so the comparison forces the binary the engine uses. That refusal is recorded rather than hidden: it is what a 3B model does with this question when it is allowed to abstain.
 
 ## What the numbers say
 
-B1 emitted 29 findings for 16 labelled ones: 4 correct and 25 wrong, of which 16 are findings on an axis no case labels and 9 contradict a labelled one.
+B1 emitted 27 findings for 16 labelled ones: 4 correct and 23 wrong, of which 14 are findings on an axis no case labels and 9 contradict a labelled one.
 
-It got 1/2 of the cases that expect no finding right, i.e. it asserts a conflict where the statutes require none - the failure mode the symbolic layer exists to prevent. The engine's own errors are almost entirely findings on an axis the cases never label; it does not contradict labels, which is a different and more dangerous kind of mistake.
+It got 2/2 of the cases that expect no finding right, so it never invented a conflict where the statutes require none - the failure mode the symbolic layer exists to prevent.
+
+The engine's own errors are almost entirely findings on an axis the cases never label; it does not contradict labels, which is a different and more dangerous kind of mistake.
 
 ## Per case
 
@@ -28,7 +30,7 @@ It got 1/2 of the cases that expect no finding right, i.e. it asserts a conflict
 | case_traffic_at_floor_365d | dev | 1 | 2 | 1 | 0 |
 | case_health_2555d | dev | 1 | 2 | 1 | 0 |
 | case_india_only_180d | dev | 1 | 1 | 0 | 1 |
-| case_undeclared_retention | dev | 0 | 2 | 0 | 0 |
+| case_undeclared_retention | dev | 0 | 0 | 0 | 0 |
 | case_children_dpdp_vs_ccpa | dev | 1 | 2 | 0 | 1 |
 | case_eu_only_180d | test | 0 | 0 | 0 | 0 |
 | case_multi_category_mixed | test | 2 | 2 | 0 | 2 |

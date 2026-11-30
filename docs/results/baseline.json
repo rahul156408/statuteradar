@@ -5,25 +5,25 @@
     "cases": 17,
     "cases_with_expectations": 15,
     "silent_cases": 2,
-    "silent_correct": 1,
+    "silent_correct": 2,
     "expected_findings": 16,
-    "engine_findings": 29,
+    "engine_findings": 27,
     "true_positives": 4,
-    "false_positives": 25,
+    "false_positives": 23,
     "false_positives_labelled": 9,
     "false_negatives": 12,
     "duplicates": 0,
     "spurious": 0,
-    "unlabelled": 16,
+    "unlabelled": 14,
     "wrong_label": 9,
-    "precision_strict": 0.1379,
-    "precision_dedup": 0.1379,
+    "precision_strict": 0.1481,
+    "precision_dedup": 0.1481,
     "precision_labelled": 0.3077,
     "recall": 0.25,
-    "f1": 0.1778,
-    "citation_exact": 0,
-    "citation_rate": 0.0,
-    "exact_cases": 1,
+    "f1": 0.186,
+    "citation_exact": 2,
+    "citation_rate": 0.5,
+    "exact_cases": 2,
     "blocked_cases": 2
   },
   "splits": {
@@ -32,25 +32,25 @@
       "cases": 10,
       "cases_with_expectations": 9,
       "silent_cases": 1,
-      "silent_correct": 0,
+      "silent_correct": 1,
       "expected_findings": 9,
-      "engine_findings": 19,
+      "engine_findings": 17,
       "true_positives": 4,
-      "false_positives": 15,
+      "false_positives": 13,
       "false_positives_labelled": 4,
       "false_negatives": 5,
       "duplicates": 0,
       "spurious": 0,
-      "unlabelled": 11,
+      "unlabelled": 9,
       "wrong_label": 4,
-      "precision_strict": 0.2105,
-      "precision_dedup": 0.2105,
+      "precision_strict": 0.2353,
+      "precision_dedup": 0.2353,
       "precision_labelled": 0.5,
       "recall": 0.4444,
-      "f1": 0.2857,
-      "citation_exact": 0,
-      "citation_rate": 0.0,
-      "exact_cases": 0,
+      "f1": 0.3077,
+      "citation_exact": 2,
+      "citation_rate": 0.5,
+      "exact_cases": 1,
       "blocked_cases": 1
     },
     "test": {
@@ -95,7 +95,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
@@ -108,13 +108,13 @@
       "expected": 1,
       "found": 2,
       "matched": 1,
-      "citation_exact": 0,
+      "citation_exact": 1,
       "duplicates": 0,
       "verdict": "off",
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -148,7 +148,7 @@
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -176,17 +176,14 @@
       "case_id": "case_undeclared_retention",
       "split": "dev",
       "expected": 0,
-      "found": 2,
+      "found": 0,
       "matched": 0,
       "citation_exact": 0,
       "duplicates": 0,
-      "verdict": "off",
+      "verdict": "silent",
       "missed": [],
       "spurious": [],
-      "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)",
-        "COMPATIBLE GDPR Art. 15(1)(e) vs DPDP Rules 2025, r. 6(1)(e)"
-      ],
+      "unlabelled": [],
       "wrong_label": [],
       "blocked": []
     },
@@ -204,8 +201,8 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT CCPA s. 1798.105(a) vs DPDP Rules 2025, r. 6(1)(e)",
-        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT CCPA s. 1798.105(a) vs DPDP Rules 2025, r. 8(3)",
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": [
@@ -243,7 +240,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
@@ -264,7 +261,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
@@ -305,7 +302,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
@@ -326,7 +323,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(b) vs DPDP Rules 2025, r. 8(3))"
@@ -347,7 +344,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(a) vs DPDP Rules 2025, r. 8(3))"
@@ -360,13 +357,13 @@
       "expected": 1,
       "found": 2,
       "matched": 1,
-      "citation_exact": 0,
+      "citation_exact": 1,
       "duplicates": 0,
       "verdict": "off",
       "missed": [],
       "spurious": [],
       "unlabelled": [
-        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
       "blocked": []
@@ -385,7 +382,7 @@
       ],
       "spurious": [],
       "unlabelled": [
-        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)"
+        "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [
         "CONFLICT expected, engine said COMPATIBLE (GDPR Art. 17(1)(d) vs DPDP Rules 2025, r. 8(3))"

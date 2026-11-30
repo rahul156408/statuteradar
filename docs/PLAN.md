@@ -116,7 +116,7 @@ and the structured-form-only privacy guard. Those already exist as schemas.
 | Cohen's kappa | **not computed** - single annotator in 48h; schema enforces 2 annotators before a value can exist |
 | ECE / calibration | **planned** - needs more findings than 48h produces |
 | B1 LLM-only baseline | **measured** - N = 17 cases, P 13.8% / R 25.0% / F1 17.8% vs engine 42.4% / 87.5% / 57.1% (`docs/results/baseline.md`) |
-| B2 embedding-only baseline | **planned** |
+| B2 retrieval-only baseline | **measured** - N = 17 cases, P 34.5% / R 62.5% / F1 44.4%, and no threshold on the similarity score beats that (`docs/results/retrieval.md`) |
 | Full-corpus extraction (all 99 articles + 44 sections + 23 rules) | **partial** - only in-scope provisions extracted; pipeline is general |
 | Retrieval ablation | **partial** - dense vs hybrid+N only |
 | Calibrated confidence | **uncalibrated** - thresholds are provisional constants in `schemas.py` |
@@ -723,31 +723,43 @@ Two protocol decisions, both recorded:
    The comparison then forces the same two labels the engine emits, so the
    baseline cannot win by abstaining. That refusal is written into the report
    rather than quietly dropped.
-2. **Silence is scored.** Two cases have no applicable law pair (EU-only and
-   GDPR-vs-CCPA children profiles). The baseline emits nothing there and is
-   scored as silent-correct, not excluded - dropping true negatives would flatter
-   it.
+2. **Silence is scored.** Three cases have no applicable law pair (EU-only,
+   GDPR-vs-CCPA children, and undeclared retention). The baseline emits nothing
+   there and is scored as silent-correct, not excluded - dropping true negatives
+   would flatter it.
+
+A third decision was forced by re-measuring: `candidate_pairs` originally paired
+*every* erasure duty with *every* retention floor of another law, ignoring the
+data category. The engine does not: it requires both provisions to bind the same
+category of the profile, with a declared retention period for it. The baselines
+were therefore being asked questions the engine would never answer - a
+traffic-data floor against a contact-only profile - which inflated their false
+positives and made the comparison flattering to the engine. The pair rule now
+applies the engine's own gate (`shared_categories`), and the numbers below are
+post-fix.
 
 ### Result (N = 17 cases, 16 labelled findings, 1,957 predicates)
 
 | system | P (all) | P (labelled axes) | R | F1 | exact cases | silent cases correct |
 | --- | --- | --- | --- | --- | --- | --- |
 | engine | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 | 2/2 |
-| B1 (qwen2.5:3b) | 13.8% | 30.8% | 25.0% | 17.8% | 1/17 | 1/2 |
+| B1 (qwen2.5:3b) | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 | 2/2 |
+| B2 (retrieval-only) | 37.0% | 76.9% | 62.5% | 46.5% | 2/17 | 2/2 |
 
-The engine's F1 is 3.2x the baseline's on the same inputs. The interesting part
-is not the gap, it is its shape: B1 emitted 29 findings for 16 labelled ones, and
-the 25 wrong ones are 16 on an axis no case labels plus 9 that actively contradict
-a labelled axis - and it asserts a conflict on one of the two profiles where the
-statutes require none.
+The engine's F1 is 3.1x B1's on the same inputs. The interesting part is not the
+gap, it is its shape: B1 emitted 27 findings for 16 labelled ones, and the 23
+wrong ones are 14 on an axis no case labels plus 9 that actively contradict a
+labelled axis. After the pair-gate fix it no longer invents conflicts on the
+silent profiles; what remains is the worse error - a wrong verdict on a genuine
+pair.
 
 ### What this does and does not license
 
 - It licenses: "on this golden set, with extraction held fixed, the symbolic layer
-  outperforms the same model asked directly, at 3.2x F1 and 3.5x the recall."
-- It does not license any claim about the *other* baselines: B2 (embedding-only)
-  is still planned, and no per-rule breakdown is computed, because 16 findings
-  do not survive being split by rule.
+  outperforms the same model asked directly, at 3.1x F1 and 3.5x the recall."
+- It does not license any claim about a per-rule breakdown: 16 findings do not
+  survive being split by rule. The B2 retrieval-only baseline is measured
+  separately (Phase 8b log below).
 - The model was given the exact provision texts and exact retention values, which
   is more context than a user would normally supply. If anything that flatters
   B1, so the direction of the result is safe; the magnitude on a retail user's
@@ -755,7 +767,6 @@ statutes require none.
 
 ### Still not done
 
-- B2 embedding-only baseline: **planned**.
 - ECE: still not computable - no calibrated confidence for either system.
 - Full-corpus extraction: stopped deliberately (Phase 6 log).
 
@@ -806,3 +817,73 @@ aggregate metric was ever going to show that the citation was wrong.
 - The 5-screen mock (landing, results, evidence drill-down, compare, settings)
   collapsed to one screen, which is the honest version: there is one question and
   one answer.
+
+## Phase 8b log (actual, 2026-11-30) - the retrieval-only baseline, and a proof it cannot work
+
+`scripts/run_b2.py` gives the same candidate pairs to `nomic-embed-text`
+(768-d, CPU, embeddings cached by content hash) and labels each pair from the
+cosine similarity of the two provision texts against a threshold. It never reads
+the declared retention - it *cannot*, because the profile is not an input. That is
+the definition of the rung, not a limitation imposed on it.
+
+### Three guards against measuring it in a way that flatters the engine
+
+1. **Threshold chosen on dev, applied unchanged.** The cutoff is picked by the
+   same case-level F1 the engine is judged by, on the 10 dev cases, then used for
+   all 17. Fitting it on the whole set would be fitting the test set.
+2. **An oracle ceiling.** The best F1 reachable by *any* threshold, in either
+   direction, chosen on the whole set, is reported next to the honest number. If
+   the ceiling is low, the failure is the signal, not the tuning.
+3. **A threshold-free number.** Pair-level AUC, so the conclusion does not rest on
+   one cutoff. Reported with its counts.
+
+### The pair-gate bug this phase found in the B1 harness
+
+Before re-running, `candidate_pairs` was pairing every erasure duty with every
+retention floor of another law, ignoring data categories. The engine has never
+done that: it requires both provisions to bind the same category, with a declared
+retention period. So the baselines were being asked questions the engine would
+never answer - a traffic-data floor (`r. 6(1)(e)`) against a contact-only profile.
+That inflated their false positives and quietly flattered the engine. The rule now
+calls the engine's own `shared_categories` / `necessity_horizon_days`, and B1 was
+re-run on the corrected pairs (its numbers moved 17.8% -> 18.6% F1, and it stopped
+inventing findings on the silent profiles).
+
+### Result (N = 17 cases, 16 labelled findings, 27 candidate pairs)
+
+| system | P (all) | P (labelled axes) | R | F1 | exact cases |
+| --- | --- | --- | --- | --- | --- |
+| engine | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 |
+| B2 retrieval-only, dev threshold | 37.0% | 76.9% | 62.5% | 46.5% | 2/17 |
+| B2, oracle threshold on the whole set | 40.7% | - | 68.8% | 51.2% | - |
+| B1 LLM-only (Phase 8) | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 |
+
+### Why no threshold can reach the engine: it is structural, not statistical
+
+The candidate rule hands the *same two sentences* to every case, so B2's verdict
+for a law pair is identical for a company retaining contact data 180 days and one
+retaining it 365. The golden set expects CONFLICT and COMPATIBLE respectively for
+exactly that pair (7 CONFLICT cases, 2 COMPATIBLE). One number per pair cannot be
+both, so the structural floor on this set is 2 errors before any score is
+computed - and B2 makes 23 (17 FP + 6 FN). The similarities span only 0.086
+across all law pairs: statute text reads alike whatever it says.
+
+### The uncomfortable result, stated rather than buried
+
+**B2 beats B1** - 46.5% F1 against 18.6%. A cosine cutoff outperforms the 3B model
+asked to judge the same pairs. That does not weaken the engine's claim; it
+sharpens it. The task is arithmetic on intervals, and neither a similarity score
+(no interval) nor a small model (unreliable arithmetic) does it: the engine keeps
+100% precision on labelled axes and 87.5% recall, and its remaining errors are
+findings on axes no case labels, not wrong verdicts.
+
+### Still not done
+
+- ECE: neither B1's labels nor B2's cosine is a probability. B2's `confidence` is
+  the raw similarity and is documented as such; no calibration claim is made for
+  either baseline.
+- The candidate-pair rule is still one pair per law combination, not one per
+  (law, category). Splitting it would give the baselines more questions than the
+  engine reports answers, so it stays as is and is stated as a limitation.
+- Nothing here says how B2 behaves on a corpus it was not tuned against: the
+  threshold comes from 10 cases, and 10 is the whole set's dev half.

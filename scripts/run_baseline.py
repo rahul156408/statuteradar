@@ -206,11 +206,20 @@ def main() -> int:
         f"correct and {overall.fp_strict} wrong, of which {overall.unlabelled} are findings on an "
         f"axis no case labels and {overall.spurious + overall.wrong_label} contradict a labelled one.",
         "",
-        f"It got {overall.silent_correct}/{overall.silent_cases} of the cases that expect no finding "
-        "right, i.e. it asserts a conflict where the statutes require none - the failure mode the "
-        "symbolic layer exists to prevent. The engine's own errors are almost entirely findings on "
-        "an axis the cases never label; it does not contradict labels, which is a different and "
-        "more dangerous kind of mistake.",
+        (
+            f"It got {overall.silent_correct}/{overall.silent_cases} of the cases that expect no "
+            "finding right, so it never invented a conflict where the statutes require none - "
+            "the failure mode the symbolic layer exists to prevent."
+            if overall.silent_correct == overall.silent_cases
+            else f"It got {overall.silent_correct}/{overall.silent_cases} of the cases that expect "
+            f"no finding right, so on {overall.silent_cases - overall.silent_correct} of them it "
+            "asserted a conflict where the statutes require none - the failure mode the "
+            "symbolic layer exists to prevent."
+        ),
+        "",
+        "The engine's own errors are almost entirely findings on an axis the cases never "
+        "label; it does not contradict labels, which is a different and more dangerous kind "
+        "of mistake.",
     ]
     lines += [
         "",
