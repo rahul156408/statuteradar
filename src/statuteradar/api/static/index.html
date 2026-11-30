@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatuteRadar — regulatory conflict check</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2230;
+    --line: #2a3340;
+    --text: #e6edf3;
+    --muted: #93a1b0;
+    --accent: #7cc4ff;
+    --conflict: #ff7a7a;
+    --conflict-bg: #3a1518;
+    --compatible: #6ee7a8;
+    --compatible-bg: #10301f;
+    --warn: #f0c674;
+    --warn-bg: #33280f;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    border-bottom: 1px solid var(--line); padding: 22px 28px 18px;
+    display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline;
+    background: linear-gradient(180deg, #111826, #0d1117);
+  }
+  header h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; font-weight: 650; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .banner {
+    margin: 16px 28px 0; padding: 11px 14px; border-radius: var(--radius);
+    background: var(--warn-bg); border: 1px solid #5a4a1f; color: #f5e3b8; font-size: 13px;
+  }
+  main {
+    display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: 20px; padding: 20px 28px 48px; align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .card h2 {
+    margin: 0; padding: 14px 16px; font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); border-bottom: 1px solid var(--line);
+  }
+  .card .body { padding: 16px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 5px; }
+  input[type=text], input[type=number], select {
+    width: 100%; padding: 8px 10px; border-radius: 7px; background: var(--panel-2);
+    border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 14px;
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .field { margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2);
+    font-size: 13px; cursor: pointer; user-select: none;
+  }
+  .chip input { accent-color: var(--accent); margin: 0; }
+  .chip.on { border-color: var(--accent); color: #cfe9ff; }
+  table.cats { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.cats th {
+    text-align: left; font-weight: 500; color: var(--muted); padding: 0 0 6px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  table.cats td { padding: 5px 0; vertical-align: middle; }
+  table.cats td.days { width: 96px; }
+  table.cats input[type=number] { padding: 5px 8px; font-size: 13px; }
+  button {
+    width: 100%; margin-top: 14px; padding: 11px 14px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #04121f; font: inherit; font-weight: 650;
+    font-size: 14px; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: 0.55; cursor: progress; }
+  .hint { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .stat {
+    flex: 1 1 120px; padding: 12px 14px; border-radius: var(--radius);
+    background: var(--panel); border: 1px solid var(--line);
+  }
+  .stat b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .empty {
+    padding: 26px; border: 1px dashed var(--line); border-radius: var(--radius);
+    color: var(--muted); font-size: 14px; background: var(--panel);
+  }
+  .finding { margin-bottom: 14px; overflow: hidden; }
+  .finding .head {
+    display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+    padding: 12px 16px; border-bottom: 1px solid var(--line);
+  }
+  .badge {
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .badge.CONFLICT { background: var(--conflict-bg); color: var(--conflict); border: 1px solid #75292e; }
+  .badge.COMPATIBLE { background: var(--compatible-bg); color: var(--compatible); border: 1px solid #1f5b3a; }
+  .badge.INDEPENDENT { background: var(--panel-2); color: var(--muted); }
+  .cat { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .conf { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .finding .body { padding: 14px 16px 16px; }
+  .provisions { display: grid; gap: 10px; margin-bottom: 14px; }
+  .prov { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; }
+  .prov .cite { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .prov .law { color: var(--muted); font-weight: 400; }
+  .prov blockquote {
+    margin: 0; padding-left: 11px; border-left: 2px solid #37506b; color: #c8d4e0;
+    font-size: 13px; font-style: normal;
+  }
+  .steps { margin: 0 0 12px; padding: 0; list-style: none; }
+  .steps li {
+    position: relative; padding: 0 0 10px 22px; font-size: 13px; color: #ccd8e4;
+  }
+  .steps li::before {
+    content: ""; position: absolute; left: 5px; top: 6px; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .steps li:not(:last-child)::after {
+    content: ""; position: absolute; left: 8px; top: 15px; bottom: 0; width: 1px;
+    background: var(--line);
+  }
+  .steps .kind {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--accent); margin-right: 7px;
+  }
+  .steps .values { display: block; margin-top: 3px; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  .explain {
+    font-size: 13px; color: #d5e0ea; background: #121a24; border: 1px solid var(--line);
+    border-radius: 8px; padding: 11px 13px;
+  }
+  .footmatter { margin-top: 18px; color: var(--muted); font-size: 12px; }
+  .footmatter h3 {
+    margin: 14px 0 6px; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+  }
+  .footmatter ul { margin: 0; padding-left: 18px; }
+  .err {
+    padding: 14px 16px; border-radius: var(--radius); background: var(--conflict-bg);
+    border: 1px solid #75292e; color: #ffc9c9; font-size: 13px; white-space: pre-wrap;
+  }
+  .applic { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .applic span {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+  }
+  .applic span.APP { color: var(--compatible); border-color: #1f5b3a; }
+  .applic span.NOT { color: #7d8896; text-decoration: line-through; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Statute<span>Radar</span></h1>
+  <p>GDPR · DPDP Act 2023 + Rules 2025 · CCPA/CPRA — conflict detection on shared retention axes</p>
+</header>
+
+<div class="banner">
+  <b>Decision support only — not legal advice.</b> Every finding requires review by a
+  qualified lawyer. The tool reads statutes, not contracts, and models two rules only
+  (erasure vs retention; age-gated consent).
+</div>
+
+<main>
+  <section class="card">
+    <h2>Your data flows</h2>
+    <div class="body">
+      <div class="row">
+        <div>
+          <label for="org">Organisation</label>
+          <input id="org" type="text" value="Northwind Retail" maxlength="120">
+        </div>
+        <div>
+          <label for="sector">Sector</label>
+          <input id="sector" type="text" value="retail" maxlength="40">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Employees</label>
+        <select id="band">
+          <option>1-10</option><option selected>11-50</option>
+          <option>51-250</option><option>251-1000</option><option>1000+</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Establishments / where users are</label>
+        <div class="chips" id="jurisdictions">
+          <label class="chip"><input type="checkbox" value="EU" checked> EU</label>
+          <label class="chip"><input type="checkbox" value="IN" checked> India</label>
+          <label class="chip"><input type="checkbox" value="US"> California (US)</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Data categories held <span style="color:#6b7784">(tick the ones you process)</span></label>
+        <table class="cats">
+          <thead><tr><th>Category</th><th>Declared retention</th></tr></thead>
+          <tbody id="cats"></tbody>
+        </table>
+      </div>
+
+      <div class="field">
+        <label>Children</label>
+        <div class="chips">
+          <label class="chip" id="childrenChip">
+            <input type="checkbox" id="children"> processes children's data
+          </label>
+        </div>
+      </div>
+
+      <button id="go">Analyse profiles against 3 jurisdictions</button>
+      <p class="hint" id="status">Reads 1,957 extracted provisions. No model call at request time.</p>
+    </div>
+  </section>
+
+  <section id="out">
+    <div class="empty">
+      Fill the form and run a check. Each finding shows the two provisions, their verbatim
+      text, and the arithmetic step that produced the verdict — so you can disagree with it.
+    </div>
+  </section>
+</main>
+
+<script>
+const CATEGORIES = [
+  ["contact", "Contact details"],
+  ["identity", "Identity data"],
+  ["financial", "Financial data"],
+  ["health", "Health data"],
+  ["biometric", "Biometric data"],
+  ["children_data", "Children's data"],
+  ["location", "Location data"],
+  ["traffic_data", "Logs / traffic data"],
+  ["credentials", "Credentials"],
+];
+const DEFAULT_RETENTION = {
+  contact: 180, identity: 365, financial: 2555, health: 2555,
+  biometric: 90, children_data: 365, location: 90, traffic_data: 365, credentials: 30,
+};
+const DEFAULT_TICKED = new Set(["contact", "financial", "traffic_data", "credentials"]);
+const COUNTRY_MAP = { EU: ["DE", "FR", "IE"], IN: ["IN"], US: ["US"] };
+
+const catsBody = document.getElementById("cats");
+CATEGORIES.forEach(([value, label]) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><label class="chip"${DEFAULT_TICKED.has(value) ? ' style="border-color:#7cc4ff"' : ""}>
+      <input type="checkbox" data-cat="${value}"${DEFAULT_TICKED.has(value) ? " checked" : ""}>
+      ${label}</label></td>
+    <td class="days"><input type="number" min="0" max="36500" value="${DEFAULT_RETENTION[value]}"
+      data-days="${value}" aria-label="${label} retention in days"></td>`;
+  catsBody.appendChild(tr);
+});
+
+document.querySelectorAll("#jurisdictions input").forEach((cb) => {
+  cb.addEventListener("change", () => cb.closest(".chip").classList.toggle("on", cb.checked));
+});
+document.getElementById("children").addEventListener("change", (e) =>
+  document.getElementById("childrenChip").classList.toggle("on", e.target.checked));
+
+function countries() {
+  const picked = [...document.querySelectorAll("#jurisdictions input:checked")].map((c) => c.value);
+  const out = new Set();
+  picked.forEach((j) => COUNTRY_MAP[j].forEach((c) => out.add(c)));
+  return [...out].length ? [...out] : ["DE"];
+}
+
+function buildProfile() {
+  const ticked = [...document.querySelectorAll("input[data-cat]:checked")];
+  if (!ticked.length) throw new Error("Tick at least one data category.");
+  const categories = ticked.map((c) => c.dataset.cat);
+  const countries_ = countries();
+  const children = document.getElementById("children").checked;
+  if (children && !categories.includes("children_data")) categories.push("children_data");
+  return {
+    profile_id: "web_" + Date.now().toString(36),
+    created_at: new Date().toISOString().slice(0, 19) + "Z",
+    organisation: {
+      name: document.getElementById("org").value.trim() || "Unnamed organisation",
+      sector: document.getElementById("sector").value.trim() || "unspecified",
+      employee_band: document.getElementById("band").value,
+      establishment_countries: countries_,
+    },
+    user_countries: countries_,
+    processing: categories.map((c) => ({ category: c, purposes: [], includes_children: children })),
+    storage: [],
+    retention: categories.map((c) => ({
+      category: c,
+      days: Number(document.querySelector(`input[data-days="${c}"]`).value) || 0,
+    })),
+    transfers: [],
+    children: children
+      ? { processes_children_data: true, youngest_subject_age: 16, age_assurance: "self_declared", parental_consent: "none" }
+      : {},
+  };
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render(report) {
+  const s = report.summary;
+  const findings = report.findings || [];
+  const applic = (report.applicability || [])
+    .map((a) => `<span class="${a.status === "APPLIES" ? "APP" : "NOT"}">${esc(a.law)}: ${esc(a.status)}</span>`)
+    .join("");
+
+  const stats = `
+    <div class="summary">
+      <div class="stat"><b style="color:var(--conflict)">${s.conflict}</b><span>conflicts</span></div>
+      <div class="stat"><b style="color:var(--compatible)">${s.compatible}</b><span>compatible</span></div>
+      <div class="stat"><b>${s.total}</b><span>findings total</span></div>
+    </div>
+    <div class="applic">${applic}</div>`;
+
+  const cards = findings.map((f) => {
+    const provisions = (f.provisions || []).map((p) => `
+      <div class="prov">
+        <div class="cite">${esc(p.citation)} <span class="law">· ${esc(p.law)}</span></div>
+        <blockquote>${esc(p.quote)}</blockquote>
+      </div>`).join("");
+    const steps = (f.proof || []).map((st) => `
+      <li><span class="kind">${esc(st.kind)}</span>${esc(st.statement)}
+        ${(st.values || []).length ? `<span class="values">${st.values.map(esc).join(" · ")}</span>` : ""}
+      </li>`).join("");
+    return `
+      <article class="card finding">
+        <div class="head">
+          <span class="badge ${esc(f.label)}">${esc(f.label)}</span>
+          <span class="cat">${esc(f.category)}</span>
+          <span class="conf">confidence ${(f.confidence * 100).toFixed(0)}% · ${esc(f.confidence_band || "")}</span>
+        </div>
+        <div class="body">
+          <div class="provisions">${provisions}</div>
+          <ul class="steps">${steps}</ul>
+          <div class="explain">${esc(f.explanation)}</div>
+        </div>
+      </article>`;
+  }).join("");
+
+  const none = `<div class="empty"><b>No finding on the two rules this prototype implements.</b>
+    That is a statement about those rules, not a clearance: 3 of 16 golden cases are missed for
+    extraction reasons, and rules for breach notice, transfers and sectoral regulators are out of scope.</div>`;
+
+  const limits = (report.limitations || []).map((l) => `<li>${esc(l)}</li>`).join("");
+  return stats + (cards || none) + `
+    <div class="footmatter">
+      <h3>Limitations</h3><ul>${limits}</ul>
+      <h3>Report</h3>
+      <div>${esc(report.report_id)} · ${esc(report.tool_version)} · schema ${esc(report.schema_version)} · profile ${esc(report.profile_sha256).slice(0, 12)}…</div>
+      <p>${esc(report.disclaimer)}</p>
+    </div>`;
+}
+
+document.getElementById("go").addEventListener("click", async () => {
+  const out = document.getElementById("out");
+  const status = document.getElementById("status");
+  const btn = document.getElementById("go");
+  let profile;
+  try {
+    profile = buildProfile();
+  } catch (err) {
+    out.innerHTML = `<div class="err">${esc(err.message)}</div>`;
+    return;
+  }
+  btn.disabled = true;
+  status.textContent = "Analysing…";
+  try {
+    const res = await fetch("/api/analyse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(profile),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const detail = Array.isArray(data.detail)
+        ? data.detail.map((d) => `${(d.loc || []).join(".")}: ${d.msg}`).join("\n")
+        : (data.detail || "request rejected");
+      out.innerHTML = `<div class="err">${esc(detail)}</div>`;
+      status.textContent = "Request rejected - check the profile fields.";
+    } else {
+      out.innerHTML = render(data);
+      status.textContent = `Analysed ${data.profile_id} · ${data.summary.total} finding(s) · deterministic, no model call.`;
+    }
+  } catch (err) {
+    out.innerHTML = `<div class="err">${esc(err.message)}</div>`;
+    status.textContent = "Network error.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

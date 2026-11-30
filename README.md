@@ -79,7 +79,7 @@ python -m black --check .
 python -m pytest
 ```
 
-Expected: `151 passed` and a clean formatting check.
+Expected: `159 passed` and a clean formatting check.
 
 ## Repository layout
 
