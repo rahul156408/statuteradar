@@ -9,7 +9,7 @@ Each candidate pair is the same erase/retain law pair B1 was asked about. B2 see
 | system | cases | expected | TP | FP | dup | unlabelled | FN | precision (all) | precision (labelled axes) | recall | F1 | exact cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | engine | 17 | 16 | 14 | 19 | 2 | 17 | 2 | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 |
-| B1 (LLM-only, same pairs) | 17 | 16 | 4 | 25 | 0 | 16 | 12 | 13.8% | 30.8% | 25.0% | 17.8% | 1/17 |
+| B1 (LLM-only, same pairs) | 17 | 16 | 4 | 23 | 0 | 14 | 12 | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 |
 | B2 (retrieval-only, dev threshold) | 17 | 16 | 10 | 17 | 0 | 14 | 6 | 37.0% | 76.9% | 62.5% | 46.5% | 2/17 |
 
 Threshold `0.7015`, conflict when similarity is at or above it - chosen on the 10 dev cases by F1, then applied unchanged to all 17. Dev 46.2%, test 47.1% (test: TP 4, FP 6, FN 3).
