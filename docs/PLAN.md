@@ -562,6 +562,42 @@ than worked around:
    reproducible anchor CONFLICT. The draft set supplies that category (contact,
    180 days) in a *new* synthetic profile rather than editing the case study.
 
-Not done: second annotator, adjudication, kappa (N would be 7 - too small to
-mean anything), and 5+ genuinely different conflict cases needed to reach the
-plan's ratio.
+Not done: second annotator, adjudication, kappa (N would be 10 - too small to
+mean anything).
+
+### Extension (2026-11-30, later the same day)
+
+Five conflict cases added, each differing in what makes it a conflict rather than
+in its arithmetic: erasure on consent withdrawal (GDPR 17(1)(b), credentials
+60 d), on unlawful processing (17(1)(d), biometric 90 d), against the second
+floor provision (r. 6(1)(e), logs 200 d), with the EU-only carve-out present on
+the erasing predicate (17(1)(a) x r. 8(3), identity 150 d), and with an exception
+that names no law (CCPA 1798.105(d)(8), location 150 d). Every label was checked
+by running `reason.engine.analyse` on predicates built from the real chunk text
+before it was written down; all five come out CONFLICT.
+
+The set is now 17 cases (10 dev, 7 test), 16 expected findings (10 CONFLICT, 6
+COMPATIBLE), 2 silences: 59% conflict, 41% non-conflict, which is the plan's
+"about 40% non-conflicts". Two corrections came out of the exercise:
+
+1. **`case_india_only_180d` was wrong.** It expected silence on the reasoning
+   that the engine never pairs a law with itself, but the engine pairs
+   `DPDP_ACT` with `DPDP_RULES` - they are separate `LawCode` values - and the
+   Act's own s. 8(7) is an erasure duty. It is now COMPATIBLE by s. 8(7)'s "any
+   law for the time being in force" proviso.
+2. **That correction exposed an engine gap, not an annotation one.**
+   `exception_absorbs_retention` recognises "any other law" and "other law for
+   the time being in force" but not the bare "any law for the time being in
+   force", so the engine still emits CONFLICT for case 5. The expectation is
+   left as the statutes read; the matcher needs widening before Phase 8.
+
+Also fixed: three CCPA expectations cited "Cal. Civ. Code s. 1798.105(a)" while
+the corpus emits "CCPA s. 1798.105(a)", which would have scored as a missed
+finding. A new test now refuses any expectation whose citation is not in the
+corpus.
+
+The floor's *number* could not be varied. The corpus has one general retention
+floor (r. 8(3), one year) and one narrower one-year log duty (r. 6(1)(e)); CCPA
+1798.100(a)(3) and GDPR 5(1)(e) are ceilings, the Third Schedule's three years is
+an inactivity ceiling, and s. 8(7)(b)'s ten-year bank illustration is banking
+law. A 30/90/730-day floor would have been invented, so no such case was added.

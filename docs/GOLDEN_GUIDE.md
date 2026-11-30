@@ -1,6 +1,6 @@
 # Golden dataset - labelling guide (Phase 4 draft)
 
-Status: **draft**. 12 cases, one annotator (`annotator_a`), no adjudication, no
+Status: **draft**. 17 cases, one annotator (`annotator_a`), no adjudication, no
 kappa. Every case is machine-validated by `tests/test_golden_cases.py`; none has
 been labelled twice yet.
 
@@ -68,6 +68,12 @@ would say. Five steps, in order:
    - erasure exception that covers "any other law" → **COMPATIBLE** (the
      erasing duty yields); an exception limited to "Union or Member State law"
      does not cover an Indian floor, so the conflict survives.
+   - an exception that does **not name a class of law** (e.g. "comply with a
+     legal obligation") does not absorb the floor either. `exception_absorbs_retention`
+     looks for a named scope, and a bare legal-obligation clause names none. That
+     is a deliberate, arguable rule: an annotator who reads "a legal obligation"
+     as covering r. 8(3) will label `case_ccpa_legal_obligation_150d` COMPATIBLE,
+     and the disagreement is exactly what adjudication is for.
 5. **Write the rationale with the numbers in it.** "180 days against a 365-day
    floor" is checkable by hand; "the laws are incompatible" is not.
 
@@ -84,7 +90,11 @@ A prediction matches an expectation when all of these hold:
 
 - same `label`
 - same unordered law pair
-- same provision citations (normalised: "GDPR Art. 17(1)(a)" == "GDPR Art. 17(1)(a)")
+- same provision citations, written **verbatim as the corpus `citation` field**
+  ("CCPA s. 1798.105(a)", not "Cal. Civ. Code s. 1798.105(a)" - the earlier
+  draft used the statute's formal name and would never have matched a finding;
+  `tests/test_golden_cases.py` now refuses any citation that is not in
+  `data/processed/*.chunks.jsonl`)
 - same `category` (finding category, i.e. the rule)
 
 Score per expectation, then report three numbers separately: **matched**,
@@ -114,7 +124,7 @@ Two known wrinkles, both real and both to be reported rather than hidden:
 | 2 | `case_ccpa_support_90d` | dev | contact 90 d | CONFLICT (CCPA 1798.105(a) × DPDP r. 8(3)) | CCPA isolated by removing the EU |
 | 3 | `case_traffic_at_floor_365d` | dev | traffic 365 d | COMPATIBLE, margin 0 | boundary: equality is compatible |
 | 4 | `case_health_2555d` | dev | health 2555 d | COMPATIBLE, margin 2190 d | wide margin |
-| 5 | `case_india_only_180d` | dev | health 180 d | silence | applicability gate: only one law applies |
+| 5 | `case_india_only_180d` | dev | health 180 d | COMPATIBLE (s. 8(7)(a) × r. 8(3)) | India only: the Act's own "any law" proviso absorbs the Rules' floor |
 | 6 | `case_undeclared_retention` | dev | none | silence | no horizon, no finding (input model) |
 | 7 | `case_children_dpdp_vs_ccpa` | dev | children 365 d | COMPATIBLE (r. 10(1) × 1798.120(c)) | 18 vs 16: stricter rule wins |
 | 8 | `case_eu_only_180d` | test | contact 180 d | silence | EU only, no second law |
@@ -122,16 +132,35 @@ Two known wrinkles, both real and both to be reported rather than hidden:
 | 10 | `case_boundary_364d` | test | contact 364 d | CONFLICT | one day short; pairs with #3 |
 | 11 | `case_children_gdpr_vs_ccpa` | test | children 2555 d | COMPATIBLE (GDPR 8(1) × 1798.120(c)) | equal ages, not merely collapsed |
 | 12 | `case_financial_30d` | test | financial 30 d | CONFLICT | widest margin (335 d), different category |
+| 13 | `case_gdpr_withdrawal_credentials_60d` | dev | credentials 60 d | CONFLICT (17(1)(b) × r. 8(3)) | erasure ground is consent withdrawal, not necessity |
+| 14 | `case_gdpr_17_3_b_eu_only_150d` | dev | identity 150 d | CONFLICT (17(1)(a) × r. 8(3)) | the EU-only carve-out is present and does not reach Indian law |
+| 15 | `case_ccpa_legal_obligation_150d` | dev | location 150 d | CONFLICT (1798.105(a) × r. 8(3)) | exception names no law; highest adjudication risk |
+| 16 | `case_gdpr_unlawful_biometric_90d` | test | biometric 90 d | CONFLICT (17(1)(d) × r. 8(3)) | floor demands keeping unlawfully processed data |
+| 17 | `case_gdpr_logs_floor_r6_1_e_200d` | test | traffic 200 d | CONFLICT (17(1)(a) × r. 6(1)(e)) | second floor provision, narrower object, proviso on the retaining side |
 
-Totals: 12 cases (7 dev, 5 test), 10 expected findings - 5 CONFLICT, 5 COMPATIBLE
-- and 3 cases expecting silence.
+Totals: 17 cases (10 dev, 7 test), 16 expected findings - 10 CONFLICT, 6
+COMPATIBLE - and 2 cases expecting silence.
 
-Ratio honesty: 5 of 12 cases contain a CONFLICT (42%). The plan's target was
-about 40% *non*-conflicts, so this starter set is inverted. It was not padded
-with near-duplicate conflicts, because five more variations of "180 < 365" add
-rows, not information. Phase 4's full build needs roughly five genuinely
-different conflict cases (different laws, different exception scope, a floor
-with a different number) before the split is used for reporting.
+Ratio honesty: 10 of 17 cases contain a CONFLICT (59%), i.e. 41% non-conflict,
+which is the plan's "about 40% non-conflicts" target. The five added cases are
+genetically different in *what makes them conflict*, not in their arithmetic:
+
+| Dimension | Covered by |
+| --- | --- |
+| erasure ground | necessity (#1), consumer request (#2, #15), withdrawal (#13), unlawful processing (#16) |
+| erasing law | GDPR (#1, #13, #14, #16, #17), CCPA (#2, #15) |
+| retention floor | r. 8(3) (most), r. 6(1)(e) (#17) |
+| exception scope | absent (#1), EU-only named scope (#14), unnamed legal obligation (#15), broad "any law" (#5, resolved COMPATIBLE) |
+
+One thing this set **cannot** do, and should not pretend to: vary the floor's
+*number*. The corpus contains exactly one general retention floor - r. 8(3) at
+one year - plus the narrower one-year log duty in r. 6(1)(e). Nothing else in
+GDPR, the DPDP Act or the CCPA states a numeric minimum retention: CCPA
+s. 1798.100(a)(3) and GDPR Art. 5(1)(e) are *ceilings*, the Third Schedule's
+three years is an inactivity ceiling under r. 8(1), and s. 8(7)(b) Illustration
+II's ten years comes from banking law, not from DPDP. Labelling a 30-, 90- or
+730-day floor would mean inventing a provision and then scoring the engine
+against the invention.
 
 ---
 
@@ -140,9 +169,9 @@ with a different number) before the split is used for reporting.
 Kappa is a statistic over a *set* of labels, so it cannot be computed for
 individual cases. The rule is:
 
-1. The **whole dev split** (cases 1-7, 10 expected findings) is labelled
-   independently by `annotator_b`, blind to `annotator_a`'s answers and blind to
-   the engine output.
+1. The **whole dev split** (cases 1-7 plus 13-15: 10 cases, 9 expected
+   findings) is labelled independently by `annotator_b`, blind to
+   `annotator_a`'s answers and blind to the engine output.
 2. Disagreements are adjudicated in writing; the adjudicated label goes into
    `expected`, and the pre-adjudication pair is kept in the notes so kappa stays
    reproducible.
@@ -151,10 +180,12 @@ individual cases. The rule is:
    that refusal is the point.
 
 Report two kappas, both with N: a binary *conflict present / not present* per
-case (N = 7 for the dev split) and a per-expectation label agreement (N = 10).
-N = 7 is far too small for a stable kappa; expect a wide interval and say so.
+case (N = 10 for the dev split) and a per-expectation label agreement (N = 9).
+N = 10 is still too small for a stable kappa; expect a wide interval and say so.
 A defensible number needs ~30 cases; until then the honest line is "kappa
-computed on N = 7, not yet meaningful".
+computed on N = 10, not yet meaningful". (The earlier draft of this section
+said the dev split carried 10 expected findings; it carries 9 - 10 was the
+whole-dataset count.)
 
 **Cases most likely to be disagreed on** - double-label these first:
 
@@ -163,6 +194,8 @@ computed on N = 7, not yet meaningful".
 | `case_traffic_at_floor_365d` | margin 0: is equality compatible or a conflict? |
 | `case_boundary_364d` | one day below the floor; invites rounding |
 | `case_multi_category_mixed` | one case, two verdicts; an annotator may label the case once |
+| `case_ccpa_legal_obligation_150d` | does "a legal obligation" include r. 8(3)? |
+| `case_gdpr_logs_floor_r6_1_e_200d` | is the log duty a floor at all, or a maximum? |
 | `case_undeclared_retention` | silence vs "unknown, so flag it" |
 | `case_india_only_180d` | silence vs "the floor is still breached by DPDP" |
 | both `children_*` cases | annotators often call any age difference a conflict |
@@ -192,15 +225,19 @@ if they were.
 
 ## 6. What is missing from this draft
 
-- 12 cases, not 30-40. Two of them (7, 11) cannot be scored yet: r. 10(1) and
+- 17 cases, not 30-40. Two of them (7, 11) cannot be scored yet: r. 10(1) and
   s. 1798.120(c) do not currently carry a `min_age_years` numeric, and neither
-  chunk is in the v1.1 extraction subset.
-- No dev/test stratification by rule; the test split has 4 conflict-bearing and
-  1 silence case.
-- No case exercises a *broad* erasure exception ("any other law") against a
-  retention floor, so the COMPATIBLE-by-exception path has engine unit tests but
-  no golden case. Needs a provision whose extracted exception text is that broad
-  - none is committed yet, and inventing one from a fixture would score the
-  engine against itself.
+  chunk is in the v1.1 extraction subset. **No erasure case is scorable yet
+either** - r. 8(3) only becomes a floor once the v1.1 extraction is merged.
+- The test split holds 5 conflict-bearing cases and 1 silence case; the dev
+  split holds 5 and 1. Neither is stratified by rule beyond that.
+- The broad-exception case now exists (case #5, s. 8(7)'s "any law for the time
+  being in force" proviso, which is committed corpus text), and running it
+  exposed an engine gap: `exception_absorbs_retention` matches "any other law"
+  and "other law for the time being in force" but **not** the bare "any law for
+  the time being in force", so the engine emits CONFLICT where the guide's own
+  rule says COMPATIBLE. The expectation stays as labelled - annotating from the
+  statutes, not from the engine - and the case records a known failure until the
+  marker list is widened.
 - Rationales are one sentence each; they are not yet a lawyer-readable
   annotation record.

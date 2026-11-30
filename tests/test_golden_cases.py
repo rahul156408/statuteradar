@@ -21,6 +21,7 @@ from statuteradar.schemas import (  # noqa: E402
 )
 
 GOLDEN = Path(__file__).resolve().parents[1] / "data" / "golden" / "cases.jsonl"
+PROCESSED = Path(__file__).resolve().parents[1] / "data" / "processed"
 
 # The two rules in reason/engine.py. Nothing else can be detected today, so an
 # expectation in any other category would be unscoreable rather than wrong.
@@ -75,3 +76,20 @@ def test_kappa_is_only_recorded_with_two_annotators():
     for case in load_cases():
         if case.cohen_kappa is not None:
             assert len(case.annotators) >= 2, case.case_id
+
+
+def test_every_expectation_cites_a_chunk_in_the_corpus():
+    """An expectation quoting a provision that is not in the corpus cannot be
+    scored, and a typo in a citation looks exactly like a missed finding."""
+    citations = set()
+    for path in PROCESSED.glob("*.chunks.jsonl"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                citations.add(json.loads(line)["citation"])
+    assert citations, "no chunk files found in data/processed"
+    for case in load_cases():
+        for expected in case.expected:
+            for provision in (expected.provision_a, expected.provision_b):
+                assert provision in citations, (
+                    f"{case.case_id}: {provision!r} is not a citation in the corpus"
+                )
