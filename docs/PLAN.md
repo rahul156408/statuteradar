@@ -464,3 +464,72 @@ A full re-run is ~43 h; the cheap first pass is the **82 chunks that mention a
 duration** (the numeric candidates) plus the **206 failures**. The anchor chunk
 `dpdp_rules:r_8_3` must come out as `retain_personal_data` with
 `retention_days >= 365`, or the CONFLICT rule must not be claimed as working.
+
+---
+
+## Phase 5 log (actual, 2026-11-30)
+
+Built the deterministic engine before the v1.1 extraction finished, because it
+consumes `Predicate` objects and does not care which prompt produced them.
+
+### What was built
+
+- `reason/{__init__,applicability,engine}.py`
+- `tests/test_reason_engine.py` (13 tests: interval arithmetic, exception scope,
+  same-law pairs, inapplicable laws, children's consent, determinism, staged
+  commencement)
+- `scripts/select_v11_chunks.py` - reproducible selection for the v1.1 re-run
+- `scripts/merge_predicates.py` - validated, backed-up merge of a patch by chunk_id
+- `extract_predicates.py` gains `--chunk-ids-file`, `--output`, `--failures`
+  (a targeted run must not overwrite the 1,957-row corpus or the 206-row log)
+
+### The two rules, and why only two
+
+| rule | axis | verdict |
+| --- | --- | --- |
+| `erasure_vs_retention` | days of retention | empty intersection -> CONFLICT |
+| `children_consent` | minimum age for parental consent | stricter age dominates -> COMPATIBLE |
+
+Everything else produces no finding. There is no catch-all that guesses: a finding
+exists only where two provisions can be placed on one axis. That keeps M4's
+"100% on hand-written predicate tests" claim checkable instead of aspirational.
+
+### Modelling assumption (argue with this, not with the arithmetic)
+
+The necessity horizon of a record is the profile's **declared retention period**
+for that category. A category with no declared retention produces no finding.
+
+### The honest surprise: the shipped case study is not a CONFLICT
+
+Running the engine on `data/fixtures/profile_indian_healthtech.json` with the two
+fixture predicates returns **2 COMPATIBLE findings, 0 CONFLICT**:
+
+| category | floor | declared retention | verdict |
+| --- | --- | --- | --- |
+| health | 365 | 2555 | COMPATIBLE, margin 2190 days |
+| traffic_data | 365 | 365 | COMPATIBLE, margin 0 days |
+
+Both categories are retained at or above the Indian floor, so the firm *can*
+satisfy both provisions. `data/fixtures/report_example.json` shows a CONFLICT
+because it reasons about "a record no longer needed for its purpose", which is a
+record-level condition, not the profile's declared policy. Both readings are
+defensible; they are not the same claim, and the engine must not borrow the
+stronger one.
+
+To make M5 concrete the case study needs at least one category whose declared
+retention is **below 365 days** (e.g. support-ticket contact data at 180 days).
+That is a change to a fictional profile's input, not to a measurement, but it is
+a scope decision and is recorded here rather than made quietly. Until then the
+COMPATIBLE verdict carries an explicit residual-risk sentence in its explanation.
+
+### Still true of the corpus data
+
+The 1,957 predicates on disk are v1.0: `numeric` = 0, so rule 1 currently matches
+nothing on real data. The engine is correct and tested, but it cannot produce a
+finding from `predicates.jsonl` until the v1.1 re-run is merged in.
+
+### Next
+
+The v1.1 subset run started 2026-11-30: 363 chunks (96 duration-bearing, 81
+retention/erasure, 206 previously failed), writing to `var/predicates_v11.jsonl`
+so the corpus file is untouched until `scripts/merge_predicates.py` validates it.
