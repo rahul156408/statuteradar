@@ -758,3 +758,51 @@ statutes require none.
 - B2 embedding-only baseline: **planned**.
 - ECE: still not computable - no calibrated confidence for either system.
 - Full-corpus extraction: stopped deliberately (Phase 6 log).
+
+## Phase 7 log (actual, 2026-11-30) - the surface, and what serving it found
+
+`scripts/run_api.py` serves one screen at 127.0.0.1:8000:
+
+- **Left**: the structured profile - jurisdictions, data categories, declared
+  retention days per category, whether children's data is processed. All the
+  schema's `Profile` needs, and nothing that invites free text (the PII guard in
+  the schema is the backstop, not the design).
+- **Right**: the report. Per finding: the label, the confidence and its band, both
+  provisions with their verbatim corpus quotes, the proof trace as a timeline, and
+  the explanation. Below: the applicability chips, the limitations list and the
+  disclaimer.
+
+Two properties are deliberate:
+
+1. **No model call at request time.** Predicates are read from
+   `data/processed/predicates.jsonl` once per process, so a request is
+   deterministic and takes milliseconds. The LLM ran during extraction; asking it
+   again at question time would make the same question produce different answers.
+2. **Nothing is recomputed in the browser.** The endpoint returns the engine's
+   `Report` unchanged, and the page renders it. A UI that re-derives a verdict is
+   a second implementation that can disagree with the one that was measured.
+
+### The bug the screen found in five minutes
+
+The first rendered report cited **GDPR Art. 15(1)(e)** for the anchor conflict.
+That provision requires the controller to tell the subject that *a right to
+erasure exists* - a transparency duty, not an erasure duty. Extraction had
+labelled it `erase_personal_data`, and because dedup picks the lowest chunk id as
+the canonical citation, `art_15_1_e` sorted before `art_17_1_a` and won. Every
+number in `docs/results/eval.md` was unaffected (the law pair and label were
+right), which is exactly why the scorer did not catch it.
+
+It is now hand-reviewed as `provide_notice` in `data/curated`, the finding cites
+Art. 17(1), and `tests/test_api.py` fails if the wrong article comes back. This is
+the argument for building the surface at all: a citation is the product, and no
+aggregate metric was ever going to show that the citation was wrong.
+
+### Not done on this phase
+
+- No PDF/JSON export, no saved history, no authentication. It is a local
+  single-user tool; there is no multitenancy to get wrong because there are no
+  accounts.
+- No accessibility audit beyond semantic HTML (labels, table headers, list markup).
+- The 5-screen mock (landing, results, evidence drill-down, compare, settings)
+  collapsed to one screen, which is the honest version: there is one question and
+  one answer.

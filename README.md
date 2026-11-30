@@ -81,6 +81,19 @@ python -m pytest
 
 Expected: `159 passed` and a clean formatting check.
 
+## Run the surface
+
+```bash
+cd statuteradar-r
+PYTHONPATH=src .venv/Scripts/python scripts/run_api.py --port 8000
+# open http://127.0.0.1:8000
+```
+
+One screen: the structured profile on the left, the report on the right. Each
+finding shows both provisions with their verbatim statute text and the arithmetic
+step that produced the verdict. No model is called at request time - predicates are
+read from disk, so the same profile always returns the same report.
+
 ## Repository layout
 
 ```
