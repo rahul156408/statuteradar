@@ -292,3 +292,62 @@ def test_undeclared_retention_produces_no_erasure_finding():
     profile = make_profile().model_copy(update={"retention": []})
     report = analyse(profile, [erase_predicate(), retain_predicate()], today=TODAY)
     assert report.findings == []
+
+
+# --------------------------------------------------------------------------- #
+# 7. Dedup: one axis, one verdict - but the siblings are not lost.
+# --------------------------------------------------------------------------- #
+def test_sibling_erasure_provisions_collapse_into_one_finding():
+    """Every Art. 17 sub-provision is ERASE. Without dedup the same axis is
+    reported five times, which is what made measured precision 3.6%."""
+    siblings = [
+        erase_predicate(),
+        make_predicate(
+            predicate_id="pred_gdpr_17_1_b",
+            chunk_id="gdpr:art_17_1_b",
+            law=LawCode.GDPR,
+            action=Action.ERASE,
+            citation="GDPR Art. 17(1)(b)",
+        ),
+        make_predicate(
+            predicate_id="pred_gdpr_17_1_d",
+            chunk_id="gdpr:art_17_1_d",
+            law=LawCode.GDPR,
+            action=Action.ERASE,
+            citation="GDPR Art. 17(1)(d)",
+        ),
+    ]
+    report = analyse(make_profile(180), siblings + [retain_predicate()], today=TODAY)
+    assert len(report.findings) == 1
+    finding = report.findings[0]
+    # The canonical (lowest-numbered) provision is the one cited.
+    assert {p.citation for p in finding.provisions} == {
+        "GDPR Art. 17(1)(a)",
+        "DPDP Rules 2025, r. 8(3)",
+    }
+    # The siblings are recorded, not silently dropped.
+    joined = " ".join(finding.proof[0].values)
+    assert "GDPR Art. 17(1)(b)" in joined and "GDPR Art. 17(1)(d)" in joined
+    assert 'collapsed' in joined
+
+
+def test_one_finding_per_category_when_the_floor_binds_every_category():
+    """A 180-day horizon conflicts for contact but not for health at 2555 days,
+    so the two categories must not be collapsed into one another."""
+    profile = make_profile(180, category="contact")
+    profile = profile.model_copy(
+        update={
+            "retention": profile.retention
+            + [
+                profile.retention[0].model_copy(
+                    update={"category": DataCategory.HEALTH, "days": 2555}
+                )
+            ]
+        }
+    )
+    report = analyse(profile, [erase_predicate(), retain_predicate()], today=TODAY)
+    labels = {}
+    for finding in report.findings:
+        category = finding.proof[0].values[2]
+        labels[category] = finding.label
+    assert labels == {"contact": Label.CONFLICT, "health": Label.COMPATIBLE}

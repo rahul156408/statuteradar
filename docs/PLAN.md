@@ -601,3 +601,84 @@ floor (r. 8(3), one year) and one narrower one-year log duty (r. 6(1)(e)); CCPA
 1798.100(a)(3) and GDPR 5(1)(e) are ceilings, the Third Schedule's three years is
 an inactivity ceiling, and s. 8(7)(b)'s ten-year bank illustration is banking
 law. A 30/90/730-day floor would have been invented, so no such case was added.
+
+## Phase 6 log (actual, 2026-11-30)
+
+The scoring harness exists and the first real numbers exist with it:
+`src/statuteradar/eval/scorer.py`, `scripts/run_eval.py`, and the generated
+`docs/results/eval.md` + `eval.json` (N is in both; nothing here is a percentage
+without its denominator).
+
+### Why the extraction run was stopped
+
+The v1.1 subset was at 131/363 with 61 failures, ~46% against the 9.5% baseline,
+and its chunk order put every DPDP Rules provision *last* - the one floor the
+corpus has would have arrived after roughly ten more hours. It was stopped and
+replaced with a targeted run over the 7 chunks the golden set actually cites
+(`var/priority_ids.txt`, 601 s, 6 rows, 1 failure). The remaining ~360 chunks are
+still 'planned': a full re-extraction buys coverage the prototype does not need
+yet, and on this model it would buy about half a corpus.
+
+### The corpus had no floor, which is why nothing scored
+
+`dpdp_rules:r_8_3` was v1.0-labelled `erase_personal_data`. It is a retention
+floor: "shall retain ... for a minimum period of one year ... after which the
+Data Fiduciary shall cause such personal data and logs to be erased". With no
+floor, no erasure/retention pair exists and the first measured run produced 0
+findings on 1,957 predicates - a silent zero, not a wrong answer.
+
+The targeted re-run got the action right but the number wrong
+(`response_days: 1.0` for "one year") and failed grounding on the long sentence.
+Both DPDP floor rows are therefore **hand-reviewed** in
+`data/curated/predicates_curated.jsonl`, marked `manual:curated`, with the quote
+copied verbatim from the chunk and the offsets computed by the grounding check.
+`data/curated/README.md` records why, and `tests/test_corpus_predicates.py` fails
+if a later merge silently replaces them.
+
+### Dedup (Phase 5.1) - what it changed, measured
+
+The first run: precision **3.6%**, recall 81.2%, F1 6.8%. 249 of the 351 false
+positives were the same axis reported once per Art. 17 sub-provision. The engine
+now reports one finding per (retention floor, data category, erasing law),
+citing the lowest-numbered provision and recording the siblings on the finding:
+
+- before: P 3.6% / R 81.2% / F1 6.8%
+- after:  P 39.4% / R 81.2% / F1 53.1% (N = 17 cases, 16 expected findings)
+
+Recall did not move, which is the point: dedup removed noise and changed no
+verdict. Citation agreement is 13/13 once collapsed siblings count as cited, so
+collapsing did not lose the labelled ground.
+
+### Two precisions, and why the second is not a rescue
+
+**precision (all) 39.4%** counts every finding the cases did not ask for.
+**precision (labelled axes) 92.9%** excludes findings on a rule+law pair no case
+labels. All 17 excluded findings are one axis: the DPDP Act's own erasure right
+(s. 12(1)) against the DPDP Rules floor, which is a real conflict for an India
+profile and which no golden case enumerates. Scoring it as an error would measure
+annotation coverage, not reasoning - but it is still reported, still counted in
+the strict number, and still costs the F1 above. `docs/GOLDEN_GUIDE.md` §7 states
+the rule.
+
+### What the first numbers say, in order of size
+
+1. **3 of 16 findings are missed.** One is `case_india_only_180d`, where the
+   engine says CONFLICT and the statutes say COMPATIBLE - the
+   `exception_absorbs_retention` marker gap recorded in §6 of the guide. Two are
+   the children cases: extraction returned `min_age_years = null` for r. 10(1),
+   s. 1798.120(c) and Art. 8(1), so those cases are *blocked by input* and are
+   reported as such rather than as engine failures.
+2. **17 findings are on unlabelled axes** (the India-internal conflict above).
+   The honest fix is more labels, not a quieter engine.
+3. **Exact-case rate is 2/17.** That counts a case as exact only when every
+   expectation is met and nothing else is emitted; with extra axes reported it
+   is the strictest possible reading, and it is kept because it is honest.
+
+### Not done, and now measured rather than assumed
+
+- Calibration/ECE: still impossible - 13 matched findings is not a calibration
+  set.
+- B1 (LLM-only) baseline: still not run, so "F1 0.53 beats a prompt" is **not**
+  claimable yet. That comparison is the one that decides whether the symbolic
+  layer earns its place.
+- Full-corpus v1.1 extraction: stopped deliberately, see above.

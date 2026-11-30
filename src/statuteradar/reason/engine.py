@@ -159,6 +159,7 @@ def _erasure_finding(
     erased_by_exception: bool,
     statuses: list[ApplicabilityStatus],
     index: int,
+    collapsed: list[Predicate] | None = None,
 ) -> Finding:
     floor = retain.numeric
     assert floor is not None  # caller guarantees this
@@ -171,8 +172,17 @@ def _erasure_finding(
                 f"Both provisions bind {category.value}: {erase.citation} requires "
                 f"erasure once the data are no longer necessary, and {retain.citation} "
                 f"requires retention for at least {floor_days} days."
+                + (
+                    f" {len(collapsed)} further erasure provision(s) of the same law "
+                    f"cover this axis and are collapsed into this finding: "
+                    + ", ".join(p.citation for p in collapsed)
+                    + "."
+                    if collapsed
+                    else ""
+                )
             ),
-            values=[erase.action.value, retain.action.value, category.value],
+            values=[erase.action.value, retain.action.value, category.value]
+            + ([f"collapsed: {p.citation}" for p in collapsed] if collapsed else []),
             citations=_citations(erase, retain),
         ),
         ProofStep(
@@ -402,21 +412,25 @@ def analyse(
         and p.numeric.quantity == "retention_days"
         and p.numeric.op in FLOOR_OPS
     ]
-    seen_pairs: set[tuple[str, str]] = set()
+
+    # Dedup (Phase 5.1): every Art. 17 sub-provision is ERASE, so a naive
+    # pairing emits five findings that differ only in which sub-provision they
+    # cite. One axis is reported once per law pair *and category*, citing the
+    # lowest-numbered erasure provision, with the siblings recorded on the
+    # finding instead of duplicated as separate verdicts.
     index = 0
-    for erase in sorted(erasures, key=lambda p: (p.law.value, p.chunk_id)):
-        for retain in sorted(floors, key=lambda p: (p.law.value, p.chunk_id)):
-            if erase.law is retain.law:
-                continue
-            pair = (erase.chunk_id, retain.chunk_id)
-            if pair in seen_pairs:
-                continue
-            shared = sorted(
-                set(effective_categories(profile, erase))
-                & set(effective_categories(profile, retain)),
-                key=lambda c: c.value,
-            )
-            for category in shared:
+    for retain in sorted(floors, key=lambda p: (p.law.value, p.chunk_id)):
+        for category in effective_categories(profile, retain):
+            by_law: dict[LawCode, list[Predicate]] = {}
+            for erase in erasures:
+                if erase.law is retain.law:
+                    continue
+                if category not in effective_categories(profile, erase):
+                    continue
+                by_law.setdefault(erase.law, []).append(erase)
+            for law in sorted(by_law, key=lambda code: code.value):
+                siblings = sorted(by_law[law], key=lambda p: p.chunk_id)
+                erase, collapsed = siblings[0], siblings[1:]
                 horizon = necessity_horizon_days(profile, category)
                 if horizon is None:
                     continue
@@ -435,9 +449,9 @@ def analyse(
                         absorbed,
                         [status_of[erase.law], status_of[retain.law]],
                         index,
+                        collapsed,
                     )
                 )
-                seen_pairs.add(pair)
 
     # Rule 2: minimum age for parental consent.
     consent = [

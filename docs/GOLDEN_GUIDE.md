@@ -84,35 +84,49 @@ into the rationales instead of being implied.
 
 ---
 
-## 3. Matching rule for evaluation
+## 3. Matching rule for evaluation (as implemented in `eval/scorer.py`)
 
 A prediction matches an expectation when all of these hold:
 
+- same `category` (the finding category, i.e. the rule)
 - same `label`
 - same unordered law pair
-- same provision citations, written **verbatim as the corpus `citation` field**
-  ("CCPA s. 1798.105(a)", not "Cal. Civ. Code s. 1798.105(a)" - the earlier
-  draft used the statute's formal name and would never have matched a finding;
-  `tests/test_golden_cases.py` now refuses any citation that is not in
-  `data/processed/*.chunks.jsonl`)
-- same `category` (finding category, i.e. the rule)
 
-Score per expectation, then report three numbers separately: **matched**,
-**missing** (expected, not emitted) and **extra** (emitted, not expected).
-Extras are the precision side and must not be folded into recall.
+Provisions are **scored separately, not used to match**, because the engine
+collapses sibling sub-provisions of one article into a single finding (see
+"Duplicates" below). The rate of findings that name both labelled provisions is
+reported as `citation_exact` / `citation_rate`. A citation counts as named if it
+is the finding's own provision *or* one of the siblings the finding records as
+collapsed - the engine did name the ground, so pretending otherwise would
+overstate a citation defect.
 
-Two known wrinkles, both real and both to be reported rather than hidden:
+Citations must be written **verbatim as the corpus `citation` field** ("CCPA s.
+1798.105(a)", not "Cal. Civ. Code s. 1798.105(a)"; the earlier draft used the
+statute's formal name and would never have matched a finding).
+`tests/test_golden_cases.py` refuses any citation that is not in
+`data/processed/*.chunks.jsonl`.
 
-- **Duplicates.** Several GDPR Art. 17 sub-provisions are classified ERASE, so
-  the engine emits one finding per (erase provision, r. 8(3)) pair. The golden
-  set names the canonical provision only; the duplicates are counted in
-  `docs/results/` as a duplicate rate. A dedup step (one finding per category
-  and law pair) is a Phase 5.1 candidate.
+Score per expectation, then report the buckets separately: **matched**,
+**missing** (expected, not emitted), **wrong label** (the law pair was found but
+the verdict contradicts the label - a false positive *and* a miss), **duplicate**
+(a second finding on an axis that was already matched), **unlabelled** (a finding
+on a rule+law pair this case never enumerates) and **spurious** (a finding the
+case did not ask for on an axis it does label). Extras are the precision side and
+must not be folded into recall.
+
+Two wrinkles, both real:
+
+- **Duplicates - now handled in the engine, not the scorer.** Several GDPR
+  Art. 17 sub-provisions are classified ERASE, so the original engine emitted one
+  finding per (erasure provision, r. 8(3)) pair: five verdicts identical except
+  for which sub-provision they cited. Phase 5.1 dedup reports one finding per
+  (floor, data category, erasing law), cites the lowest-numbered sub-provision and
+  records the rest as `collapsed: <citation>` in the proof trace. Measured effect:
+  precision 3.6% -> 39.4%, recall unchanged at 81.2% (N = 16 expected findings).
 - **No data category in `ExpectedFinding`.** `case_multi_category_mixed` needs a
   CONFLICT and a COMPATIBLE on the same law pair and cannot say *which category*
   each refers to; only the label distinguishes them. That is a schema gap, not a
-  labelling decision. Fixing it means bumping `SCHEMA_VERSION`, so it is the
-  user's call, not a silent edit.
+  labelling decision. Fixing it means bumping `SCHEMA_VERSION`, so it stays open.
 
 ---
 
@@ -241,3 +255,36 @@ either** - r. 8(3) only becomes a floor once the v1.1 extraction is merged.
   marker list is widened.
 - Rationales are one sentence each; they are not yet a lawyer-readable
   annotation record.
+
+---
+
+## 7. How the numbers are reported
+
+`scripts/run_eval.py` writes `docs/results/eval.md` and `eval.json`. The rules it
+follows, so a reader can check the arithmetic instead of trusting it:
+
+- **N is always printed.** 17 cases (10 dev, 7 test), 16 expected findings, 2
+  cases that expect silence. No ratio appears without its counts.
+- **Two precisions.** `precision (all)` counts every finding the cases did not
+  ask for. `precision (labelled axes)` excludes findings on a rule+law pair no
+  case labels - currently the DPDP Act's own erasure right (s. 12(1)) against the
+  DPDP Rules floor, a real conflict for an India profile that the cases never
+  enumerate. The exclusion is stated with its count; it is not a repair of the
+  engine. F1 uses the strict number.
+- **Unlabelled is not "extra".** A finding on an axis nobody labelled is the
+  unmeasured part of the dataset. Counting it as an engine error measures
+  annotation coverage; counting it as free inflates precision. It is reported as
+  its own bucket and counted in the strict precision, which is the only way both
+  statements stay true at once.
+- **Blocked by input is not a failure.** An expectation whose provision has no
+  predicate, or whose predicate lacks the numeric the rule needs, is listed under
+  "expectations the corpus cannot feed" with the reason. It still counts as a
+  miss - because recall is a property of the system, extraction included - but the
+  cause is named so it is not attributed to reasoning.
+- **Exact-case rate is the strictest reading.** A case is exact only when every
+  expectation is met *and* nothing else is emitted. Extra axes count. It is
+  reported as `x/y`, never as a percentage alone.
+- **`n/a` means unmeasured.** A zero denominator prints `n/a`, not `0%`.
+- **Confidence is not accuracy.** The band on a finding is a minimum of extraction
+  confidence and an applicability constant. Nothing in `eval.md` is calibrated,
+  and the report says so.
