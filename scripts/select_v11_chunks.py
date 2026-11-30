@@ -60,7 +60,9 @@ def main() -> int:
     duration = [c.chunk_id for c in chunks if DURATION.search(c.text)]
     retention = [c.chunk_id for c in chunks if RETENTION.search(c.text)]
     missing = [c.chunk_id for c in chunks if c.chunk_id not in have]
-    no_predicate = [c.chunk_id for c in chunks if c.chunk_id not in have or c.chunk_id in failed]
+    no_predicate = [
+        c.chunk_id for c in chunks if c.chunk_id not in have or c.chunk_id in failed
+    ]
 
     selected = []
     for chunk in chunks:

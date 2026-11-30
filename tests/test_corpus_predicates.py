@@ -25,7 +25,11 @@ PROCESSED = ROOT / "data" / "processed"
 
 
 def load(path: Path) -> dict[str, Predicate]:
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     return {row["chunk_id"]: Predicate.model_validate(row) for row in rows}
 
 
@@ -79,6 +83,6 @@ def test_curated_rows_are_the_committed_ones():
     """The merge is what writes predicates.jsonl; this checks it was last."""
     merged = load(PREDICATES)
     for chunk_id, curated in load(CURATED).items():
-        assert merged[chunk_id].predicate_id == curated.predicate_id, (
-            f"{chunk_id}: a later patch replaced the hand-reviewed row"
-        )
+        assert (
+            merged[chunk_id].predicate_id == curated.predicate_id
+        ), f"{chunk_id}: a later patch replaced the hand-reviewed row"

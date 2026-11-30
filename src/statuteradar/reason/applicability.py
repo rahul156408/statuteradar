@@ -23,9 +23,36 @@ from statuteradar.schemas import ApplicabilityStatus, LawCode, LawApplicability,
 # EU member states + EEA, which is what "GDPR territorial scope" means here.
 EU_EEA = frozenset(
     {
-        "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
-        "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
-        "SI", "ES", "SE", "IS", "LI", "NO",
+        "AT",
+        "BE",
+        "BG",
+        "HR",
+        "CY",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "MT",
+        "NL",
+        "PL",
+        "PT",
+        "RO",
+        "SK",
+        "SI",
+        "ES",
+        "SE",
+        "IS",
+        "LI",
+        "NO",
     }
 )
 
@@ -55,7 +82,9 @@ def applicability_for(
                 reasons.append(f"establishment in the EU/EEA ({_fmt(eu_est)})")
             if eu_users:
                 reasons.append(f"data subjects in the EU/EEA ({_fmt(eu_users)})")
-            return LawApplicability(law=law, status=ApplicabilityStatus.APPLIES, reasons=reasons)
+            return LawApplicability(
+                law=law, status=ApplicabilityStatus.APPLIES, reasons=reasons
+            )
         return LawApplicability(
             law=law,
             status=ApplicabilityStatus.DOES_NOT_APPLY,
@@ -75,7 +104,9 @@ def applicability_for(
         if in_est:
             reasons.append("established in IN")
         if in_users:
-            reasons.append(f"data principals located in IN ({'IN' if in_users else ''})")
+            reasons.append(
+                f"data principals located in IN ({'IN' if in_users else ''})"
+            )
         if law is LawCode.DPDP_RULES:
             if today < DPDP_RULES_COMMENCEMENT:
                 reasons.append(
@@ -90,7 +121,9 @@ def applicability_for(
             reasons.append(
                 f"the staged rules commenced on {DPDP_RULES_COMMENCEMENT.isoformat()}"
             )
-        return LawApplicability(law=law, status=ApplicabilityStatus.APPLIES, reasons=reasons)
+        return LawApplicability(
+            law=law, status=ApplicabilityStatus.APPLIES, reasons=reasons
+        )
 
     if law is LawCode.CCPA:
         if "US" in establishment or "US" in users:
@@ -98,9 +131,11 @@ def applicability_for(
                 law=law,
                 status=ApplicabilityStatus.APPLIES,
                 reasons=[
-                    "consumers resident in the United States in user_countries"
-                    if "US" in users
-                    else "establishment in the United States",
+                    (
+                        "consumers resident in the United States in user_countries"
+                        if "US" in users
+                        else "establishment in the United States"
+                    ),
                     "the profile records countries, not states: whether those "
                     "consumers are California residents is out of scope",
                 ],

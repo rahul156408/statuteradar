@@ -45,7 +45,9 @@ def pct(value: float | None) -> str:
 
 
 def load_cases(limit: int | None) -> list[GoldenCase]:
-    lines = [line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [
+        line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     cases = [GoldenCase.model_validate(json.loads(line)) for line in lines]
     return cases[:limit] if limit else cases
 
@@ -72,13 +74,23 @@ def report_for(case: GoldenCase, findings) -> Report:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the LLM-only baseline on the golden set.")
-    parser.add_argument("--cases", type=int, default=None, help="run only the first N cases")
-    parser.add_argument("--label", default=None, help="output suffix, for a re-run after a prompt change")
+    parser = argparse.ArgumentParser(
+        description="Run the LLM-only baseline on the golden set."
+    )
+    parser.add_argument(
+        "--cases", type=int, default=None, help="run only the first N cases"
+    )
+    parser.add_argument(
+        "--label",
+        default=None,
+        help="output suffix, for a re-run after a prompt change",
+    )
     args = parser.parse_args()
 
     cases = load_cases(args.cases)
-    predicates: list[Predicate] = read_models(PROCESSED_DIR / "predicates.jsonl", Predicate)
+    predicates: list[Predicate] = read_models(
+        PROCESSED_DIR / "predicates.jsonl", Predicate
+    )
     chunks = load_chunks()
 
     answers: dict[str, Report] = {}
@@ -91,23 +103,34 @@ def main() -> int:
             # nothing to judge and emits nothing. That is an answer, and the silent
             # cases score it as such - dropping the case would flatter the numbers
             # by removing true negatives.
-            print(f"  {case.case_id:<28} no applicable pair (scored as silent)", flush=True)
+            print(
+                f"  {case.case_id:<28} no applicable pair (scored as silent)",
+                flush=True,
+            )
             answers[case.case_id] = report_for(case, [])
             continue
         try:
             findings, problems, declined = judge(case, pairs)
         except Exception as exc:  # noqa: BLE001 - a failed call is a data point
-            unanswered.append({"case": case.case_id, "reason": f"{type(exc).__name__}: {exc}"[:300]})
+            unanswered.append(
+                {"case": case.case_id, "reason": f"{type(exc).__name__}: {exc}"[:300]}
+            )
             print(f"  {case.case_id:<28} FAILED  {type(exc).__name__}", flush=True)
             continue
         declines.extend(declined)
         if problems:
-            print(f"  {case.case_id:<28} {len(findings)} labels, {len(declined)} declined, "
-                  f"{len(problems)} problems", flush=True)
+            print(
+                f"  {case.case_id:<28} {len(findings)} labels, {len(declined)} declined, "
+                f"{len(problems)} problems",
+                flush=True,
+            )
             for problem in problems:
                 print(f"      - {problem}", flush=True)
         else:
-            print(f"  {case.case_id:<28} {len(findings)} labels, {len(declined)} declined", flush=True)
+            print(
+                f"  {case.case_id:<28} {len(findings)} labels, {len(declined)} declined",
+                flush=True,
+            )
         answers[case.case_id] = report_for(case, findings)
 
     answered = [case for case in cases if case.case_id in answers]
@@ -115,7 +138,11 @@ def main() -> int:
 
     # The engine's own numbers, for the same cases, from the measured run.
     engine_path = RESULTS / "eval.json"
-    engine = json.loads(engine_path.read_text(encoding="utf-8")) if engine_path.exists() else None
+    engine = (
+        json.loads(engine_path.read_text(encoding="utf-8"))
+        if engine_path.exists()
+        else None
+    )
 
     suffix = f"_{args.label}" if args.label else ""
     out_md = RESULTS / f"baseline{suffix}.md"
@@ -129,7 +156,11 @@ def main() -> int:
         f"`{OLLAMA_MODEL}` on CPU, temperature 0, one call per case.",
         "",
         f"Answered {len(answers)}/{len(cases)} cases"
-        + (f"; {len(unanswered)} unanswered (listed below, not dropped)" if unanswered else "")
+        + (
+            f"; {len(unanswered)} unanswered (listed below, not dropped)"
+            if unanswered
+            else ""
+        )
         + f". Predicates on disk: {len(predicates)}; candidate pairs and provision text are the "
         "same ones the engine was given, so the only difference is the reasoning.",
         "",
@@ -181,8 +212,13 @@ def main() -> int:
         "an axis the cases never label; it does not contradict labels, which is a different and "
         "more dangerous kind of mistake.",
     ]
-    lines += ["", "## Per case", "", "| case | split | expected | B1 findings | matched | missing |",
-              "| --- | --- | --- | --- | --- | --- |"]
+    lines += [
+        "",
+        "## Per case",
+        "",
+        "| case | split | expected | B1 findings | matched | missing |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
     for case_score in result.cases:
         lines.append(
             f"| {case_score.case_id} | {case_score.split} | {case_score.expected} | "
@@ -190,7 +226,10 @@ def main() -> int:
         )
     if unanswered:
         lines += ["", "## Unanswered", "", "| case | reason |", "| --- | --- |"]
-        lines += [f"| {row['case']} | {row['reason'].replace('|', '/')} |" for row in unanswered]
+        lines += [
+            f"| {row['case']} | {row['reason'].replace('|', '/')} |"
+            for row in unanswered
+        ]
     lines += [
         "",
         "## What this baseline cannot show",
@@ -214,7 +253,9 @@ def main() -> int:
             "declined_pairs": declines,
         }
     )
-    out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    out_json.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(
         f"\nB1: {len(answers)}/{len(cases)} cases  TP={overall.tp} FP={overall.fp_strict} "
         f"FN={overall.fn} P={pct(overall.precision_strict)} R={pct(overall.recall)} F1={pct(overall.f1)}"

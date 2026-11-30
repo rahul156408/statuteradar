@@ -26,7 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def load_case(index: int = 0) -> GoldenCase:
     lines = [
         line
-        for line in (ROOT / "data" / "golden" / "cases.jsonl").read_text(encoding="utf-8").splitlines()
+        for line in (ROOT / "data" / "golden" / "cases.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
         if line.strip()
     ]
     return GoldenCase.model_validate(json.loads(lines[index]))
@@ -58,7 +60,11 @@ def test_prompt_lists_every_pair_key_and_the_declared_retention():
 def test_a_label_becomes_a_finding_on_the_pair_it_names():
     case = load_case()
     findings, problems = findings_from_answer(
-        {"judgements": [{"pair": "GDPR|DPDP_RULES", "label": "CONFLICT", "reason": "180 < 365"}]},
+        {
+            "judgements": [
+                {"pair": "GDPR|DPDP_RULES", "label": "CONFLICT", "reason": "180 < 365"}
+            ]
+        },
         [pair()],
         case,
     )
@@ -74,7 +80,11 @@ def test_a_skipped_pair_produces_no_finding_and_is_reported():
     """An unanswered pair must not become a verdict; silence is scored as a miss."""
     case = load_case()
     findings, problems = findings_from_answer(
-        {"judgements": [{"pair": "GDPR|OTHER", "label": "CONFLICT", "reason": "invented"}]},
+        {
+            "judgements": [
+                {"pair": "GDPR|OTHER", "label": "CONFLICT", "reason": "invented"}
+            ]
+        },
         [pair()],
         case,
     )
@@ -110,4 +120,6 @@ def test_candidate_pairs_pair_each_law_combination_once():
     available = [p for p in predicates if p.chunk_id in chunks]
     pairs = candidate_pairs(case, available, chunks)
     keys = [p.key for p in pairs]
-    assert len(keys) == len(set(keys)), "one question per law pair, not one per provision"
+    assert len(keys) == len(
+        set(keys)
+    ), "one question per law pair, not one per provision"

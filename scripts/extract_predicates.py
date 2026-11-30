@@ -81,7 +81,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.chunk_ids_file:
         wanted = {
             line.strip()
-            for line in Path(args.chunk_ids_file).read_text(encoding="utf-8").splitlines()
+            for line in Path(args.chunk_ids_file)
+            .read_text(encoding="utf-8")
+            .splitlines()
             if line.strip() and not line.startswith("#")
         }
         known = {chunk.chunk_id for chunk in chunks}

@@ -38,7 +38,9 @@ PROFILE = {
         "establishment_countries": ["IN", "IE"],
     },
     "user_countries": ["IN", "DE", "US"],
-    "processing": [{"category": "health", "purposes": ["service"], "includes_children": False}],
+    "processing": [
+        {"category": "health", "purposes": ["service"], "includes_children": False}
+    ],
     "storage": [{"category": "health", "country": "IN", "system": "primary"}],
     "retention": [{"category": "health", "days": 180, "reason": "policy"}],
     "transfers": [],
@@ -91,13 +93,17 @@ def predicate(
     )
 
 
-def erase(chunk_id: str = "gdpr:art_17_1_a", citation: str = "GDPR Art. 17(1)(a)") -> Predicate:
+def erase(
+    chunk_id: str = "gdpr:art_17_1_a", citation: str = "GDPR Art. 17(1)(a)"
+) -> Predicate:
     return predicate(
         chunk_id=chunk_id, law=LawCode.GDPR, action=Action.ERASE, citation=citation
     )
 
 
-def floor(value: float = 365, quantity: str = "retention_days", op: str = ">=") -> Predicate:
+def floor(
+    value: float = 365, quantity: str = "retention_days", op: str = ">="
+) -> Predicate:
     return predicate(
         chunk_id="dpdp_rules:r_8_3",
         law=LawCode.DPDP_RULES,
@@ -107,7 +113,9 @@ def floor(value: float = 365, quantity: str = "retention_days", op: str = ">=") 
     )
 
 
-def case(expected: list[dict], split: str = "dev", case_id: str = "case_scorer") -> GoldenCase:
+def case(
+    expected: list[dict], split: str = "dev", case_id: str = "case_scorer"
+) -> GoldenCase:
     return GoldenCase.model_validate(
         {
             "case_id": case_id,
@@ -121,7 +129,9 @@ def case(expected: list[dict], split: str = "dev", case_id: str = "case_scorer")
     )
 
 
-def erasure_expectation(label: str = "CONFLICT", provision_a: str = "GDPR Art. 17(1)(a)") -> dict:
+def erasure_expectation(
+    label: str = "CONFLICT", provision_a: str = "GDPR Art. 17(1)(a)"
+) -> dict:
     return {
         "category": "erasure_vs_retention",
         "label": label,
@@ -154,17 +164,23 @@ def test_wrong_numeric_quantity_is_blocked_with_the_reason():
     """r. 6(1)(e) came back as response_days=365 during v1.1 extraction, which
     the engine correctly ignores as a floor."""
     scored = score_case(
-        case([erasure_expectation()]), [erase(), floor(quantity="response_days")], today=TODAY
+        case([erasure_expectation()]),
+        [erase(), floor(quantity="response_days")],
+        today=TODAY,
     )
     assert scored.matched == 0
     assert any("response_days" in reason for reason in scored.blocked)
 
 
 def test_a_wrong_label_is_a_miss_and_not_a_match():
-    scored = score_case(case([erasure_expectation("COMPATIBLE")]), [erase(), floor()], today=TODAY)
+    scored = score_case(
+        case([erasure_expectation("COMPATIBLE")]), [erase(), floor()], today=TODAY
+    )
     assert scored.matched == 0
     assert len(scored.missed) == 1
-    assert len(scored.wrong_label) == 1 and "engine said CONFLICT" in scored.wrong_label[0]
+    assert (
+        len(scored.wrong_label) == 1 and "engine said CONFLICT" in scored.wrong_label[0]
+    )
     assert scored.spurious == []
 
 
@@ -197,7 +213,9 @@ def test_a_finding_on_a_pair_nobody_labelled_is_not_free_and_not_a_lie():
         action=Action.ERASE,
         citation="CCPA s. 1798.105(a)",
     )
-    scored = score_case(case([erasure_expectation()]), [erase(), other, floor()], today=TODAY)
+    scored = score_case(
+        case([erasure_expectation()]), [erase(), other, floor()], today=TODAY
+    )
     assert scored.matched == 1
     assert len(scored.unlabelled) == 1 and scored.spurious == []
     assert scored.fp == 1, "it still costs precision in the strict number"
@@ -211,8 +229,14 @@ def test_a_second_wrong_finding_on_a_labelled_pair_is_spurious():
         [erase(), floor()],
         today=TODAY,
     )
-    assert scored.wrong_label and scored.spurious == [], "one finding is consumed as the wrong label"
-    report = analyse(case([erasure_expectation("COMPATIBLE")]).profile, [erase(), floor()], today=TODAY)
+    assert (
+        scored.wrong_label and scored.spurious == []
+    ), "one finding is consumed as the wrong label"
+    report = analyse(
+        case([erasure_expectation("COMPATIBLE")]).profile,
+        [erase(), floor()],
+        today=TODAY,
+    )
     doubled = report.model_copy(
         update={
             "findings": [
@@ -222,7 +246,10 @@ def test_a_second_wrong_finding_on_a_labelled_pair_is_spurious():
         }
     )
     scored_two = score_case(
-        case([erasure_expectation("COMPATIBLE")]), [erase(), floor()], report=doubled, today=TODAY
+        case([erasure_expectation("COMPATIBLE")]),
+        [erase(), floor()],
+        report=doubled,
+        today=TODAY,
     )
     assert len(scored_two.wrong_label) == 1 and len(scored_two.spurious) == 1
 
@@ -248,7 +275,9 @@ def test_silent_case_with_no_findings_is_exact():
 def test_silent_case_with_a_finding_is_not_exact():
     """A case that expects silence has no labelled pair, so any finding is on an
     unlabelled axis - and still counts against it, because silence was the label."""
-    scored = score_case(case([], case_id="case_silent"), [erase(), floor()], today=TODAY)
+    scored = score_case(
+        case([], case_id="case_silent"), [erase(), floor()], today=TODAY
+    )
     assert scored.found == 1
     assert not scored.verdict_exact
     assert scored.unlabelled and scored.fp == 1
@@ -273,7 +302,9 @@ def test_recall_is_none_when_there_is_nothing_to_find():
 
 def test_blocked_reasons_name_only_the_expectations_that_need_them():
     reasons = blocked_reasons(case([erasure_expectation()]), [erase()])
-    assert reasons == ["DPDP Rules 2025, r. 8(3): no predicate in the input (not extracted)"]
+    assert reasons == [
+        "DPDP Rules 2025, r. 8(3): no predicate in the input (not extracted)"
+    ]
 
 
 def test_findings_on_an_unlabelled_law_pair_are_counted_apart():
@@ -291,4 +322,6 @@ def test_findings_on_an_unlabelled_law_pair_are_counted_apart():
     )
     assert scored.matched == 1
     assert len(scored.unlabelled) == 1 and scored.spurious == []
-    assert scored.verdict_exact is False, "an extra finding on any axis is not an exact case"
+    assert (
+        scored.verdict_exact is False
+    ), "an extra finding on any axis is not an exact case"

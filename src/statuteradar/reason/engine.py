@@ -83,7 +83,10 @@ def necessity_horizon_days(profile: Profile, category: DataCategory) -> int | No
     """Longest declared retention for ``category``; ``None`` when undeclared."""
     days: int | None = None
     for entry in profile.retention:
-        if entry.category in (category, DataCategory.ANY) or category is DataCategory.ANY:
+        if (
+            entry.category in (category, DataCategory.ANY)
+            or category is DataCategory.ANY
+        ):
             days = entry.days if days is None else max(days, entry.days)
     return days
 
@@ -134,14 +137,18 @@ def _provision(predicate: Predicate) -> ProvisionRef:
     )
 
 
-def _confidence(predicates: list[Predicate], statuses: list[ApplicabilityStatus]) -> tuple[float, dict[str, float]]:
+def _confidence(
+    predicates: list[Predicate], statuses: list[ApplicabilityStatus]
+) -> tuple[float, dict[str, float]]:
     """Phase 6 placeholder: a minimum, not a calibrated probability.
 
     Retrieval is not a component yet - the engine is handed predicates, so it has
     no retrieval score to use, and inventing one would be a fake number.
     """
     extraction = min(predicate.confidence for predicate in predicates)
-    applicability = 1.0 if all(s is ApplicabilityStatus.APPLIES for s in statuses) else 0.6
+    applicability = (
+        1.0 if all(s is ApplicabilityStatus.APPLIES for s in statuses) else 0.6
+    )
     return round(min(extraction, applicability), 3), {
         "extraction": round(extraction, 3),
         "applicability": applicability,
@@ -201,8 +208,10 @@ def _erasure_finding(
                 "Both duties are expressed on one axis - days of retention after "
                 "processing - so they can be intersected."
             ),
-            values=[f"{erase.law.value}: max {horizon} days (necessity horizon)",
-                    f"{retain.law.value}: min {floor_days} days"],
+            values=[
+                f"{erase.law.value}: max {horizon} days (necessity horizon)",
+                f"{retain.law.value}: min {floor_days} days",
+            ],
             citations=_citations(erase, retain),
         ),
         ProofStep(
@@ -217,11 +226,11 @@ def _erasure_finding(
         ),
     ]
 
-    exceptions = [
-        exception for exception in erase.exceptions if exception.negates
-    ]
+    exceptions = [exception for exception in erase.exceptions if exception.negates]
     if exceptions:
-        absorbed = [e for e in exceptions if exception_absorbs_retention(e.text, retain.law)]
+        absorbed = [
+            e for e in exceptions if exception_absorbs_retention(e.text, retain.law)
+        ]
         proofs.append(
             ProofStep(
                 step=4,
@@ -237,8 +246,10 @@ def _erasure_finding(
                         "exception does not absorb it and the erasure duty still applies."
                     )
                 ),
-                values=[f"exception {e.exception_id}: {'satisfied' if absorbed else 'not satisfied'}"
-                        for e in exceptions],
+                values=[
+                    f"exception {e.exception_id}: {'satisfied' if absorbed else 'not satisfied'}"
+                    for e in exceptions
+                ],
                 citations=[erase.citation],
             )
         )
@@ -256,7 +267,9 @@ def _erasure_finding(
         )
     elif horizon < floor_days:
         label = Label.CONFLICT
-        intersect = "empty: [{}, {}] is below the {} day floor".format(0, horizon, floor_days)
+        intersect = "empty: [{}, {}] is below the {} day floor".format(
+            0, horizon, floor_days
+        )
         explanation = (
             f"For {category.value} the profile's necessity horizon is {horizon} days, "
             f"so {erase.citation} requires erasure by day {horizon}. "
@@ -349,7 +362,10 @@ def _children_finding(
                 step=2,
                 kind="normalise",
                 statement="Both thresholds are ages in years, so the stricter one is a maximum.",
-                values=[f"{strict.law.value}: {strict_age}", f"{loose.law.value}: {loose_age}"],
+                values=[
+                    f"{strict.law.value}: {strict_age}",
+                    f"{loose.law.value}: {loose_age}",
+                ],
                 citations=_citations(strict, loose),
             ),
             ProofStep(
@@ -401,7 +417,9 @@ def analyse(
     """
     today = today or date.today()
     laws = list(LawCode)
-    applicability: list[LawApplicability] = [applicability_for(profile, law, today) for law in laws]
+    applicability: list[LawApplicability] = [
+        applicability_for(profile, law, today) for law in laws
+    ]
     status_of = {entry.law: entry.status for entry in applicability}
     usable = [
         predicate

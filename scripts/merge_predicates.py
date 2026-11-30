@@ -61,7 +61,9 @@ def main(argv: list[str] | None = None) -> int:
     order = {chunk.chunk_id: index for index, chunk in enumerate(load_chunks())}
     unknown = sorted(set(merged) - set(order))
     if unknown:
-        raise SystemExit(f"{len(unknown)} predicate chunk ids not in corpus: {unknown[:3]}")
+        raise SystemExit(
+            f"{len(unknown)} predicate chunk ids not in corpus: {unknown[:3]}"
+        )
 
     validated: list[Predicate] = []
     for chunk_id in sorted(merged, key=order.__getitem__):
@@ -98,7 +100,9 @@ def main(argv: list[str] | None = None) -> int:
     with tmp.open("w", encoding="utf-8", newline="\n") as handle:
         for predicate in validated:
             handle.write(
-                json.dumps(_stored_fields(predicate), ensure_ascii=False, sort_keys=True)
+                json.dumps(
+                    _stored_fields(predicate), ensure_ascii=False, sort_keys=True
+                )
                 + "\n"
             )
     tmp.replace(base_path)

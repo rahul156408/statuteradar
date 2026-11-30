@@ -54,10 +54,16 @@ def make_profile(
             },
             "user_countries": ["IN", "DE", "US"],
             "processing": [
-                {"category": category, "purposes": ["service"], "includes_children": children}
+                {
+                    "category": category,
+                    "purposes": ["service"],
+                    "includes_children": children,
+                }
             ],
             "storage": [{"category": category, "country": "IN", "system": "primary"}],
-            "retention": [{"category": category, "days": retention_days, "reason": "policy"}],
+            "retention": [
+                {"category": category, "days": retention_days, "reason": "policy"}
+            ],
             "transfers": [],
             "children": {
                 "processes_children_data": children,
@@ -96,7 +102,11 @@ def make_predicate(
             "trigger": {},
             "exceptions": exceptions or [],
             "numeric": numeric.model_dump() if numeric else None,
-            "evidence": {"quote": "the personal data are no longer necessary", "char_start": 0, "char_end": 38},
+            "evidence": {
+                "quote": "the personal data are no longer necessary",
+                "char_start": 0,
+                "char_end": 38,
+            },
             "extraction": {
                 "model": "qwen2.5:3b",
                 "prompt_version": "v1.1",
@@ -121,14 +131,18 @@ def erase_predicate(exceptions: list[ExceptionClause] | None = None) -> Predicat
     )
 
 
-def retain_predicate(predicate_id: str = "pred_dpdp_r8_3", chunk_id: str = "dpdp_rules:r_8_3") -> Predicate:
+def retain_predicate(
+    predicate_id: str = "pred_dpdp_r8_3", chunk_id: str = "dpdp_rules:r_8_3"
+) -> Predicate:
     return make_predicate(
         predicate_id=predicate_id,
         chunk_id=chunk_id,
         law=LawCode.DPDP_RULES,
         action=Action.RETAIN,
         citation="DPDP Rules 2025, r. 8(3)",
-        numeric=NumericConstraint(quantity="retention_days", op=">=", value=365, unit="days"),
+        numeric=NumericConstraint(
+            quantity="retention_days", op=">=", value=365, unit="days"
+        ),
     )
 
 
@@ -154,7 +168,9 @@ def test_horizon_below_floor_is_conflict():
 
 def test_proof_steps_are_numbered_and_mention_the_numbers():
     finding = only_finding(make_profile(180), [erase_predicate(), retain_predicate()])
-    assert [step.step for step in finding.proof] == list(range(1, len(finding.proof) + 1))
+    assert [step.step for step in finding.proof] == list(
+        range(1, len(finding.proof) + 1)
+    )
     kinds = [step.kind for step in finding.proof]
     assert kinds[0] == "select" and kinds[-1] == "verdict"
     assert any("365" in " ".join(step.values) for step in finding.proof)
@@ -186,9 +202,14 @@ def test_union_or_member_state_law_does_not_absorb_indian_floor():
             "legal obligation to which the controller is subject under Union or Member State law"
         ),
     )
-    finding = only_finding(make_profile(180), [erase_predicate([exception]), retain_predicate()])
+    finding = only_finding(
+        make_profile(180), [erase_predicate([exception]), retain_predicate()]
+    )
     assert finding.label is Label.CONFLICT
-    assert any(step.kind == "exception" and "not satisfied" in " ".join(step.values) for step in finding.proof)
+    assert any(
+        step.kind == "exception" and "not satisfied" in " ".join(step.values)
+        for step in finding.proof
+    )
 
 
 def test_broad_other_law_exception_absorbs_the_floor():
@@ -196,7 +217,9 @@ def test_broad_other_law_exception_absorbs_the_floor():
         exception_id="broad_other_law",
         text="unless further retention is required for compliance with any other law for the time being in force",
     )
-    finding = only_finding(make_profile(180), [erase_predicate([exception]), retain_predicate()])
+    finding = only_finding(
+        make_profile(180), [erase_predicate([exception]), retain_predicate()]
+    )
     assert finding.label is Label.COMPATIBLE
     assert "does not require erasure" in finding.explanation
 
@@ -211,7 +234,9 @@ def test_same_law_pair_produces_no_finding():
         law=LawCode.GDPR,
         action=Action.RETAIN,
         citation="GDPR Art. 17(3)(b)",
-        numeric=NumericConstraint(quantity="retention_days", op=">=", value=365, unit="days"),
+        numeric=NumericConstraint(
+            quantity="retention_days", op=">=", value=365, unit="days"
+        ),
     )
     report = analyse(make_profile(180), [erase_predicate(), gdpr_retain], today=TODAY)
     assert report.findings == []
@@ -229,7 +254,9 @@ def test_law_that_does_not_apply_is_excluded():
 
 
 def test_every_law_in_the_report_carries_a_reason():
-    report = analyse(make_profile(), [erase_predicate(), retain_predicate()], today=TODAY)
+    report = analyse(
+        make_profile(), [erase_predicate(), retain_predicate()], today=TODAY
+    )
     assert len(report.applicability) == 4
     for entry in report.applicability:
         assert entry.reasons, entry.law
@@ -238,14 +265,22 @@ def test_every_law_in_the_report_carries_a_reason():
 # --------------------------------------------------------------------------- #
 # 5. Children's consent: the stricter age collapses the difference.
 # --------------------------------------------------------------------------- #
-def child_predicate(predicate_id: str, chunk_id: str, law: LawCode, citation: str, age: int) -> Predicate:
+def child_predicate(
+    predicate_id: str, chunk_id: str, law: LawCode, citation: str, age: int
+) -> Predicate:
     return make_predicate(
         predicate_id=predicate_id,
         chunk_id=chunk_id,
         law=law,
-        action=Action.OBTAIN_PARENTAL_CONSENT if law is LawCode.DPDP_RULES else Action.OBTAIN_CONSENT,
+        action=(
+            Action.OBTAIN_PARENTAL_CONSENT
+            if law is LawCode.DPDP_RULES
+            else Action.OBTAIN_CONSENT
+        ),
         citation=citation,
-        numeric=NumericConstraint(quantity="min_age_years", op="<", value=age, unit="years"),
+        numeric=NumericConstraint(
+            quantity="min_age_years", op="<", value=age, unit="years"
+        ),
         category=DataCategory.CHILDREN,
     )
 
@@ -255,8 +290,20 @@ def test_children_consent_difference_is_compatible_not_conflict():
     finding = only_finding(
         profile,
         [
-            child_predicate("pred_r10", "dpdp_rules:r_10_1", LawCode.DPDP_RULES, "DPDP Rules 2025, r. 10(1)", 18),
-            child_predicate("pred_ccpa", "ccpa:s_1798_120_c", LawCode.CCPA, "Cal. Civ. Code s. 1798.120(c)", 13),
+            child_predicate(
+                "pred_r10",
+                "dpdp_rules:r_10_1",
+                LawCode.DPDP_RULES,
+                "DPDP Rules 2025, r. 10(1)",
+                18,
+            ),
+            child_predicate(
+                "pred_ccpa",
+                "ccpa:s_1798_120_c",
+                LawCode.CCPA,
+                "Cal. Civ. Code s. 1798.120(c)",
+                13,
+            ),
         ],
     )
     assert finding.category is FindingCategory.CHILDREN_CONSENT
@@ -279,7 +326,9 @@ def test_same_inputs_give_same_findings():
 
 def test_dpdp_rules_are_uncertain_before_commencement_and_apply_after():
     profile = make_profile()
-    before = applicability_for(profile, LawCode.DPDP_RULES, DPDP_RULES_COMMENCEMENT.replace(day=12))
+    before = applicability_for(
+        profile, LawCode.DPDP_RULES, DPDP_RULES_COMMENCEMENT.replace(day=12)
+    )
     assert before.status is ApplicabilityStatus.UNCERTAIN
     assert any("2027-05-13" in reason for reason in before.reasons)
     after = applicability_for(profile, LawCode.DPDP_RULES, DPDP_RULES_COMMENCEMENT)
@@ -328,7 +377,7 @@ def test_sibling_erasure_provisions_collapse_into_one_finding():
     # The siblings are recorded, not silently dropped.
     joined = " ".join(finding.proof[0].values)
     assert "GDPR Art. 17(1)(b)" in joined and "GDPR Art. 17(1)(d)" in joined
-    assert 'collapsed' in joined
+    assert "collapsed" in joined
 
 
 def test_one_finding_per_category_when_the_floor_binds_every_category():
@@ -384,5 +433,7 @@ def test_union_or_member_state_law_still_does_not_absorb():
         exception_id="gdpr_17_3_b",
         text="compliance with a legal obligation under Union or Member State law",
     )
-    finding = only_finding(make_profile(180), [erase_predicate([eu_only]), retain_predicate()])
+    finding = only_finding(
+        make_profile(180), [erase_predicate([eu_only]), retain_predicate()]
+    )
     assert finding.label is Label.CONFLICT

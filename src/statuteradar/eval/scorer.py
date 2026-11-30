@@ -57,7 +57,11 @@ def _law_pair(laws: Iterable) -> frozenset:
 
 def _expected_key(case: GoldenCase, index: int) -> tuple:
     expected = case.expected[index]
-    return (expected.category, expected.label, _law_pair((expected.law_a, expected.law_b)))
+    return (
+        expected.category,
+        expected.label,
+        _law_pair((expected.law_a, expected.law_b)),
+    )
 
 
 def _finding_key(finding) -> tuple:
@@ -191,7 +195,9 @@ def score_case(
     *,
     today: date | None = None,
 ) -> CaseScore:
-    report = report if report is not None else analyse(case.profile, predicates, today=today)
+    report = (
+        report if report is not None else analyse(case.profile, predicates, today=today)
+    )
     score = CaseScore(
         case_id=case.case_id,
         split=case.split,
@@ -210,7 +216,7 @@ def score_case(
         ]
         # Prefer the finding that cites both labelled provisions.
         exact = [(p, f) for p, f in candidates if _citations_match(f, expected)]
-        chosen = (exact or candidates)
+        chosen = exact or candidates
         if chosen:
             position, finding = chosen[0]
             used.add(position)
@@ -249,9 +255,8 @@ def score_case(
     for position, finding in enumerate(report.findings):
         if position in used:
             continue
-        description = (
-            f"{finding.label.value} "
-            + " vs ".join(f"{p.citation}" for p in finding.provisions)
+        description = f"{finding.label.value} " + " vs ".join(
+            f"{p.citation}" for p in finding.provisions
         )
         if _finding_key(finding) in matched_pairs:
             score.duplicates += 1
@@ -311,7 +316,9 @@ class SplitScore:
 
     @property
     def precision_dedup(self) -> float | None:
-        return self._ratio(self.tp, self.tp + self.spurious + self.unlabelled + self.wrong_label)
+        return self._ratio(
+            self.tp, self.tp + self.spurious + self.unlabelled + self.wrong_label
+        )
 
     @property
     def precision_labelled(self) -> float | None:
@@ -445,7 +452,9 @@ def score_cases(
         report = None if reports is None else reports.get(case.case_id)
         score = score_case(case, predicates, report=report, today=today)
         scores.append(score)
-        _accumulate(per_split.setdefault(case.split, SplitScore(split=case.split)), score)
+        _accumulate(
+            per_split.setdefault(case.split, SplitScore(split=case.split)), score
+        )
         _accumulate(overall, score)
     return EvalResult(
         cases=scores,

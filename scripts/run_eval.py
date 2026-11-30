@@ -36,7 +36,9 @@ def pct(value: float | None) -> str:
 
 
 def load_cases() -> list[GoldenCase]:
-    lines = [line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [
+        line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     return [GoldenCase.model_validate(json.loads(line)) for line in lines]
 
 
@@ -97,7 +99,9 @@ def markdown(result: EvalResult, *, predicates_path: Path, today: date) -> str:
             f"{score.label} | {', '.join(notes) or '-'} |"
         )
 
-    blocked = [(score.case_id, reason) for score in result.cases for reason in score.blocked]
+    blocked = [
+        (score.case_id, reason) for score in result.cases for reason in score.blocked
+    ]
     lines += ["", "## Expectations the corpus cannot feed", ""]
     if blocked:
         lines.append(
@@ -118,7 +122,9 @@ def markdown(result: EvalResult, *, predicates_path: Path, today: date) -> str:
     else:
         lines.append("None.")
 
-    spurious = [(score.case_id, item) for score in result.cases for item in score.spurious]
+    spurious = [
+        (score.case_id, item) for score in result.cases for item in score.spurious
+    ]
     lines += ["", "## Wrong findings on a labelled axis", ""]
     if spurious:
         for case_id, item in spurious:
@@ -126,7 +132,9 @@ def markdown(result: EvalResult, *, predicates_path: Path, today: date) -> str:
     else:
         lines.append("None.")
 
-    unlabelled = [(score.case_id, item) for score in result.cases for item in score.unlabelled]
+    unlabelled = [
+        (score.case_id, item) for score in result.cases for item in score.unlabelled
+    ]
     lines += ["", "## Findings on law pairs no case labels", ""]
     if unlabelled:
         lines.append(
@@ -164,10 +172,14 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         help="predicate JSONL (default: data/processed/predicates.jsonl)",
     )
-    parser.add_argument("--today", default="", help="ISO date to reason as of (default: today)")
+    parser.add_argument(
+        "--today", default="", help="ISO date to reason as of (default: today)"
+    )
     args = parser.parse_args(argv)
 
-    predicates_path = Path(args.predicates) if args.predicates else PROCESSED_DIR / "predicates.jsonl"
+    predicates_path = (
+        Path(args.predicates) if args.predicates else PROCESSED_DIR / "predicates.jsonl"
+    )
     if not predicates_path.is_absolute():
         predicates_path = ROOT / predicates_path
     predicates: list[Predicate] = read_models(predicates_path, Predicate)
@@ -178,14 +190,17 @@ def main(argv: list[str] | None = None) -> int:
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "eval.json").write_text(
-        json.dumps(result.as_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(result.as_dict(), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
     )
     (RESULTS / "eval.md").write_text(
         markdown(result, predicates_path=predicates_path, today=today), encoding="utf-8"
     )
 
     overall = result.overall
-    print(f"cases: {overall.cases}  expected findings: {overall.expected}  predicates: {result.predicates}")
+    print(
+        f"cases: {overall.cases}  expected findings: {overall.expected}  predicates: {result.predicates}"
+    )
     for score in [overall] + [result.splits[name] for name in sorted(result.splits)]:
         print(
             f"  {score.split:<5} TP={score.tp} FP={score.fp_strict} "

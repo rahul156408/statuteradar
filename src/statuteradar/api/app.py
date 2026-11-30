@@ -45,7 +45,11 @@ def load_predicates(path: str = str(PREDICATES_PATH)) -> list[Predicate]:
 @lru_cache(maxsize=1)
 def example_profile() -> dict:
     """The anchor golden case, so the demo starts from an auditable input."""
-    lines = [line for line in GOLDEN_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [
+        line
+        for line in GOLDEN_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     for line in lines:
         case = json.loads(line)
         return case["profile"]
@@ -71,7 +75,9 @@ def create_app(predicates_path: Path | None = None) -> FastAPI:
         return {
             "status": "ok",
             "predicates": len(predicates()),
-            "curated": sum(1 for p in predicates() if p.extraction.model.startswith("manual:")),
+            "curated": sum(
+                1 for p in predicates() if p.extraction.model.startswith("manual:")
+            ),
             "today": date.today().isoformat(),
         }
 

@@ -29,7 +29,9 @@ def client() -> TestClient:
 
 
 def anchor_profile() -> dict:
-    lines = [line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [
+        line for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     for line in lines:
         case = json.loads(line)
         if case["case_id"] == "case_anchor_contact_180d":
@@ -97,10 +99,15 @@ def test_an_invalid_profile_is_rejected_with_fields(client: TestClient):
     profile["organisation"]["employee_band"] = "thousands"
     response = client.post("/api/analyse", json=profile)
     assert response.status_code == 422
-    assert any("employee_band" in str(item.get("loc", "")) for item in response.json()["detail"])
+    assert any(
+        "employee_band" in str(item.get("loc", ""))
+        for item in response.json()["detail"]
+    )
 
 
-def test_the_endpoint_refuses_free_text_that_looks_like_personal_data(client: TestClient):
+def test_the_endpoint_refuses_free_text_that_looks_like_personal_data(
+    client: TestClient,
+):
     profile = anchor_profile()
     profile["notes"] = "contact the owner at someone@example.com"
     response = client.post("/api/analyse", json=profile)

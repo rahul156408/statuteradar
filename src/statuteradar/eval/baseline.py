@@ -86,7 +86,9 @@ class CandidatePair:
     text_b: str
 
 
-def candidate_pairs(case: GoldenCase, predicates: list[Predicate], chunks: dict[str, str]) -> list[CandidatePair]:
+def candidate_pairs(
+    case: GoldenCase, predicates: list[Predicate], chunks: dict[str, str]
+) -> list[CandidatePair]:
     """The pairs the engine can emit for this profile, given these predicates.
 
     Same selection as `reason.engine`: an ERASE predicate paired with every
@@ -99,8 +101,12 @@ def candidate_pairs(case: GoldenCase, predicates: list[Predicate], chunks: dict[
     from datetime import date
 
     today = date(2026, 11, 30)
-    status = {law: applicability_for(case.profile, law, today).status for law in LawCode}
-    usable = [p for p in predicates if status[p.law] is not ApplicabilityStatus.DOES_NOT_APPLY]
+    status = {
+        law: applicability_for(case.profile, law, today).status for law in LawCode
+    }
+    usable = [
+        p for p in predicates if status[p.law] is not ApplicabilityStatus.DOES_NOT_APPLY
+    ]
     erasures = [p for p in usable if p.action is Action.ERASE and p.numeric is None]
     floors = [
         p
@@ -134,14 +140,15 @@ def candidate_pairs(case: GoldenCase, predicates: list[Predicate], chunks: dict[
 
 def build_user_prompt(case: GoldenCase, pairs: list[CandidatePair]) -> str:
     retention = [
-        f"  - {entry.category.value}: {entry.days} days" for entry in case.profile.retention
+        f"  - {entry.category.value}: {entry.days} days"
+        for entry in case.profile.retention
     ]
     blocks = []
     for pair in pairs:
         blocks.append(
             f"PAIR {pair.key}\n"
-            f"Provision A ({pair.citation_a}):\n\"\"\"{pair.text_a}\"\"\"\n"
-            f"Provision B ({pair.citation_b}):\n\"\"\"{pair.text_b}\"\"\"\n"
+            f'Provision A ({pair.citation_a}):\n"""{pair.text_a}"""\n'
+            f'Provision B ({pair.citation_b}):\n"""{pair.text_b}"""\n'
         )
     keys = ", ".join(pair.key for pair in pairs)
     return (
@@ -156,7 +163,9 @@ def build_user_prompt(case: GoldenCase, pairs: list[CandidatePair]) -> str:
     )
 
 
-def ask(case: GoldenCase, pairs: list[CandidatePair], *, model: str = OLLAMA_MODEL) -> dict:
+def ask(
+    case: GoldenCase, pairs: list[CandidatePair], *, model: str = OLLAMA_MODEL
+) -> dict:
     user = build_user_prompt(case, pairs)
     return call_ollama(
         model=model,
@@ -248,7 +257,11 @@ def findings_from_answer(
 
 
 def judge(
-    case: GoldenCase, pairs: list[CandidatePair], *, attempts: int = 2, model: str = OLLAMA_MODEL
+    case: GoldenCase,
+    pairs: list[CandidatePair],
+    *,
+    attempts: int = 2,
+    model: str = OLLAMA_MODEL,
 ) -> tuple[list[Finding], list[str], list[str]]:
     """Ask, then re-ask only the pairs the model skipped.
 
@@ -276,8 +289,11 @@ def judge(
         for entry in judgements:
             if isinstance(entry, dict) and str(entry.get("pair") or "").strip() in keys:
                 taken.add(str(entry["pair"]).strip())
-        answered.extend(entry for entry in judgements if isinstance(entry, dict)
-                        and str(entry.get("pair") or "").strip() in taken)
+        answered.extend(
+            entry
+            for entry in judgements
+            if isinstance(entry, dict) and str(entry.get("pair") or "").strip() in taken
+        )
         remaining = [pair for pair in remaining if pair.key not in taken]
 
     findings, more = findings_from_answer({"judgements": answered}, pairs, case)
@@ -288,5 +304,7 @@ def judge(
         if str(entry.get("label") or "").strip().upper() == "INDEPENDENT"
     ]
     if remaining:
-        problems.append("unanswered pairs: " + ", ".join(pair.key for pair in remaining))
+        problems.append(
+            "unanswered pairs: " + ", ".join(pair.key for pair in remaining)
+        )
     return findings, problems, declined
