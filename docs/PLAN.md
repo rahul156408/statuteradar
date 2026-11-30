@@ -115,8 +115,8 @@ and the structured-form-only privacy guard. Those already exist as schemas.
 | --- | --- |
 | Cohen's kappa | **not computed** - single annotator in 48h; schema enforces 2 annotators before a value can exist |
 | ECE / calibration | **planned** - needs more findings than 48h produces |
-| B1 LLM-only baseline | **measured** - N = 17 cases, P 13.8% / R 25.0% / F1 17.8% vs engine 42.4% / 87.5% / 57.1% (`docs/results/baseline.md`) |
-| B2 retrieval-only baseline | **measured** - N = 17 cases, P 34.5% / R 62.5% / F1 44.4%, and no threshold on the similarity score beats that (`docs/results/retrieval.md`) |
+| B1 LLM-only baseline | **measured** - N = 17 cases, P 14.8% / R 25.0% / F1 18.6% vs engine 42.4% / 87.5% / 57.1% (`docs/results/baseline.md`) |
+| B2 retrieval-only baseline | **measured** - N = 17 cases, P 37.0% / R 62.5% / F1 46.5%; the best cutoff fitted on the evaluation data itself reaches 51.2% (`docs/results/retrieval.md`) |
 | Full-corpus extraction (all 99 articles + 44 sections + 23 rules) | **partial** - only in-scope provisions extracted; pipeline is general |
 | Retrieval ablation | **partial** - dense vs hybrid+N only |
 | Calibrated confidence | **uncalibrated** - thresholds are provisional constants in `schemas.py` |
@@ -887,3 +887,31 @@ findings on axes no case labels, not wrong verdicts.
   engine reports answers, so it stays as is and is stated as a limitation.
 - Nothing here says how B2 behaves on a corpus it was not tuned against: the
   threshold comes from 10 cases, and 10 is the whole set's dev half.
+
+## Phase 9 log (actual, 2026-11-30) - demo and talk, from committed numbers only
+
+Two documents, no new machinery: `docs/DEMO_SCRIPT.md` (6 minutes, timed, with a
+fallback ladder and prepared Q&A) and `docs/SLIDES.md` (10 slides plus the mapping to
+a written report). Both are restricted to figures printed under `docs/results/`; each
+number carries the file it came from, and anything unmeasured is written `n/a` with a
+reason rather than estimated. Derived ratios were removed for this reason - 57.1% vs
+18.6% is checkable, "3.1x" invites a reader to check my arithmetic instead of the result.
+
+Rehearsing the script on the live surface exposed two things that would have been said
+out loud on stage:
+
+- the empty-state text claimed "3 of 16 golden cases are missed for extraction reasons";
+  the measurement is 2 missed findings across 2 cases (`docs/results/eval.md`). A wrong
+  number in the product is worse than a wrong number in a slide, because it is the one
+  the audience reads for themselves.
+- the applicability chips compared against `"APPLIES"` while the schema serialises
+  `"applies"`, so every law rendered in the non-applying style - GDPR "applies" was shown
+  grey. Cosmetic, but it is the first thing on the results screen.
+
+The demo's strongest beat is now the one that needs no numbers at all: tick only contact
+data at 180 days and get 1 CONFLICT; change the retention to 365 and get 0 CONFLICT and
+2 COMPATIBLE. Same two provisions, same text, same binary. That is the thesis in one click.
+
+Not done, and named: no recorded video, no deck file (the outline is the deliverable),
+no screenshots. A recording is only worth making once the script stops changing, and the
+slide layout is a design decision for the person presenting.

@@ -314,7 +314,7 @@ function render(report) {
   const s = report.summary;
   const findings = report.findings || [];
   const applic = (report.applicability || [])
-    .map((a) => `<span class="${a.status === "APPLIES" ? "APP" : "NOT"}">${esc(a.law)}: ${esc(a.status)}</span>`)
+    .map((a) => `<span class="${a.status === "applies" ? "APP" : "NOT"}">${esc(a.law)}: ${esc(a.status)}</span>`)
     .join("");
 
   const stats = `
@@ -351,8 +351,9 @@ function render(report) {
   }).join("");
 
   const none = `<div class="empty"><b>No finding on the two rules this prototype implements.</b>
-    That is a statement about those rules, not a clearance: 3 of 16 golden cases are missed for
-    extraction reasons, and rules for breach notice, transfers and sectoral regulators are out of scope.</div>`;
+    That is a statement about those rules, not a clearance: 2 of the 16 labelled findings are
+    missed, both children cases, because extraction reads no age from their consent provisions;
+    and rules for breach notice, transfers and sectoral regulators are out of scope.</div>`;
 
   const limits = (report.limitations || []).map((l) => `<li>${esc(l)}</li>`).join("");
   return stats + (cards || none) + `

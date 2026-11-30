@@ -140,6 +140,8 @@ statuteradar-r/
 ├─ docs/
 │  ├─ SCOPE.md              # MUST / SHOULD / COULD / WON'T
 │  ├─ PLAN.md               # 4-week plan + 48-hour triage
+│  ├─ DEMO_SCRIPT.md        # 6-minute live demo, every number sourced
+│  ├─ SLIDES.md             # 10-slide outline + written-report structure
 │  └─ results/              # every measured number lands here, with its script
 ├─ scripts/
 ├─ tests/
