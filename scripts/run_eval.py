@@ -70,9 +70,10 @@ def markdown(result: EvalResult, *, predicates_path: Path, today: date) -> str:
         "Two precisions, because they answer different questions. **precision (all)** counts "
         "every finding the cases did not ask for. **precision (labelled axes)** excludes "
         "findings on a law pair no case labels at all - for an India profile the DPDP Act's "
-        "own erasure right against the DPDP Rules floor is a real conflict the cases never "
-        "enumerate, so scoring it as an error would measure annotation coverage, not the "
-        "engine. F1 is computed on the strict number.",
+        "own erasure right against the DPDP Rules floor is a real axis the cases never "
+        "enumerate (the engine reads s. 12(1)'s own proviso as COMPATIBLE with the floor), "
+        "so scoring it as an error would measure annotation coverage, not the engine. F1 "
+        "is computed on the strict number.",
     ]
     lines += [
         "",

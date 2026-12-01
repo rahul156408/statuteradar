@@ -351,9 +351,9 @@ function render(report) {
   }).join("");
 
   const none = `<div class="empty"><b>No finding on the two rules this prototype implements.</b>
-    That is a statement about those rules, not a clearance: 2 of the 16 labelled findings are
-    missed, both children cases, because extraction reads no age from their consent provisions;
-    and rules for breach notice, transfers and sectoral regulators are out of scope.</div>`;
+    That is a statement about those rules, not a clearance: all 16 labelled findings are
+    produced, but findings on law pairs the cases never label are unmeasured, and rules for
+    breach notice, transfers and sectoral regulators are out of scope.</div>`;
 
   const limits = (report.limitations || []).map((l) => `<li>${esc(l)}</li>`).join("");
   return stats + (cards || none) + `

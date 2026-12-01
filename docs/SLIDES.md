@@ -79,7 +79,7 @@ the verdicts; say so before someone else says it.
 
 | system | P (all) | P (labelled axes) | R | F1 | exact |
 | --- | --- | --- | --- | --- | --- |
-| engine | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 |
+| engine | 51.6% | 100.0% | 100.0% | 68.1% | 4/17 |
 | retrieval-only (B2) | 37.0% | 76.9% | 62.5% | 46.5% | 2/17 |
 | LLM-only (B1) | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 |
 
@@ -87,20 +87,22 @@ Number: the table, with **N = 17 (10 dev / 7 test) and 16 labelled findings**; B
 scores cover **9 conflict-labelled and 3 compatible-labelled law pairs**.
 Sources: `docs/results/eval.md`, `docs/results/retrieval.md`, `docs/results/baseline.md`.
 Speaker note: read the second precision column out loud before anyone asks why the first
-is 42.4%; then say the engine's 17 extra findings sit on law pairs no case labels.
+is 51.6%; then say the engine's 15 extra findings sit on law pairs no case labels.
 
 ## Slide 7 - What the errors are
 
 **The engine does not contradict a label; it finds things the labels never asked about**
 
-- 0 wrong findings on a labelled axis; 2 missed findings, both children cases.
-- 14/14 found findings cite the labelled provision (100.0%).
-- Both misses are blocked by input: extraction reads no age from those consent provisions.
+- 0 wrong findings on a labelled axis; 0 missed findings after 3 hand-reviewed consent rows.
+- 16/16 found findings cite the labelled provision (100.0%).
+- 15 findings sit on law pairs no case labels: DPDP Act s. 12(1) against a DPDP Rules floor.
 
-Numbers: **0**, **2**, **14/14**, N = 16. Source: `docs/results/eval.md` ("Wrong findings on
-a labelled axis: None", "Findings the engine did not make", "Expectations the corpus cannot feed").
-Speaker note: a miss caused by the input is still a miss in the score - it is reported as a
-failure, not excused, and the case is not quietly removed from the set.
+Numbers: **0**, **0**, **16/16**, **15**, N = 16. Source: `docs/results/eval.md` ("Wrong
+findings on a labelled axis: None", "Findings the engine did not make: None", "Findings on law
+pairs no case labels").
+Speaker note: the 15 are COMPATIBLE - s. 12(1)'s own proviso yields to "any law for the time
+being in force" - and no case labels that axis. They are annotation coverage, not engine
+error, and the strict precision still counts them.
 
 ## Slide 8 - Why no text-only system can pass this
 
@@ -133,11 +135,11 @@ number reads as a bluff once one question is asked.
 
 **A small, exact layer beats a general one on the part that is arithmetic**
 
-- F1 57.1% against 18.6% for the same model asked directly, and 46.5% for embedding similarity.
+- F1 68.1% against 18.6% for the same model asked directly, and 46.5% for embedding similarity.
 - Never asserts a conflict where the statutes require none (2/2 silent cases).
 - Next: second annotator for kappa, extraction for the children provisions, calibrated confidence.
 
-Numbers: 57.1 / 18.6 / 46.5, 2/2 - all on slide 6's sources.
+Numbers: 68.1 / 18.6 / 46.5, 2/2 - all on slide 6's sources.
 Speaker note: close on the mechanism, not the metric: the engine wins because it carries the
 retention period into the comparison, and neither baseline can.
 

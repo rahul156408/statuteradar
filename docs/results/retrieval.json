@@ -24,7 +24,7 @@
     "citation_exact": 2,
     "citation_rate": 0.2,
     "exact_cases": 2,
-    "blocked_cases": 2
+    "blocked_cases": 0
   },
   "splits": {
     "dev": {
@@ -51,7 +51,7 @@
       "citation_exact": 2,
       "citation_rate": 0.3333,
       "exact_cases": 1,
-      "blocked_cases": 1
+      "blocked_cases": 0
     },
     "test": {
       "split": "test",
@@ -77,7 +77,7 @@
       "citation_exact": 0,
       "citation_rate": 0.0,
       "exact_cases": 1,
-      "blocked_cases": 1
+      "blocked_cases": 0
     }
   },
   "cases": [
@@ -205,10 +205,7 @@
         "CONFLICT DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)"
       ],
       "wrong_label": [],
-      "blocked": [
-        "DPDP Rules 2025, r. 10(1): consent predicate has no numeric, so it has no age",
-        "CCPA s. 1798.120(c): consent predicate has no numeric, so it has no age"
-      ]
+      "blocked": []
     },
     {
       "case_id": "case_eu_only_180d",
@@ -276,10 +273,7 @@
       "spurious": [],
       "unlabelled": [],
       "wrong_label": [],
-      "blocked": [
-        "GDPR Art. 8(1): consent predicate has no numeric, so it has no age",
-        "CCPA s. 1798.120(c): consent predicate has no numeric, so it has no age"
-      ]
+      "blocked": []
     },
     {
       "case_id": "case_financial_30d",

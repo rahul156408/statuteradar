@@ -24,7 +24,7 @@ never decides a conflict.**
 | `COMPATIBLE` | The laws differ, but following the stricter rule satisfies both. |
 | `INDEPENDENT` | The laws do not touch the same situation. |
 
-## Status - honest, as of 2026-11-30
+## Status - honest, as of 2026-12-01
 
 | Phase | Scope | State |
 | --- | --- | --- |
@@ -37,7 +37,8 @@ never decides a conflict.**
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
 | 7 | FastAPI + one screen | **done** - `scripts/run_api.py`, `src/statuteradar/api/` |
 | 8 | Evaluation vs B1 (LLM-only) / B2 (retrieval-only) | **both measured** - `docs/results/baseline.md`, `docs/results/retrieval.md` |
-| 9 | Demo, report, slides | planned |
+| 9 | Demo, report, slides | **done** - `docs/DEMO_SCRIPT.md`, `docs/SLIDES.md` |
+| 10 | Accuracy pass: children's consent scored, one verdict per axis | **done** - recall 100.0%, F1 68.1%, 0 duplicates, 0 blocked expectations |
 
 No accuracy, retrieval or calibration number is claimed anywhere in this
 repository unless it is printed by a committed script into `docs/results/`.
@@ -47,10 +48,10 @@ Anything not yet measured is marked *planned*.
 
 | What | N | Number | Script | Caveat |
 | --- | --- | --- | --- | --- |
-| Engine vs golden set, precision (all) | 16 labelled findings | 42.4% | `scripts/run_eval.py` | counts findings on axes no case labels |
-| Engine vs golden set, precision (labelled axes) | 16 | 100.0% | same | excludes those 17 findings |
-| Engine recall | 16 | 87.5% | same | 2 misses, both children cases blocked by missing `min_age_years` |
-| Engine F1 / exact cases | 16 / 17 | 57.1% / 3/17 | same | F1 uses the strict precision |
+| Engine vs golden set, precision (all) | 16 labelled findings | 51.6% | `scripts/run_eval.py` | counts findings on axes no case labels |
+| Engine vs golden set, precision (labelled axes) | 16 | 100.0% | same | excludes those 15 findings |
+| Engine recall | 16 | 100.0% | same | 0 misses; 3 children's-consent rows are hand-reviewed |
+| Engine F1 / exact cases | 16 / 17 | 68.1% / 4/17 | same | F1 uses the strict precision |
 | LLM-only baseline (B1, `qwen2.5:3b`) | 16 | P 14.8% / R 25.0% / F1 18.6% | `scripts/run_baseline.py` | same pairs, same scorer; 9 of its 23 false positives contradict a label |
 | Retrieval-only baseline (B2, `nomic-embed-text`) | 16 | P 37.0% / R 62.5% / F1 46.5% | `scripts/run_b2.py` | same pairs, same scorer; text-only, never reads the retention |
 | Retrieval ablation (hybrid + rerank) | 25 queries | see `docs/PLAN.md` Phase 2 | `scripts/eval_retrieval.py` | synthetic query set |
@@ -59,8 +60,8 @@ Anything not yet measured is marked *planned*.
 Read `docs/results/eval.md`, `docs/results/baseline.md` and
 `docs/results/retrieval.md` for the per-case breakdown. The one-line claim the
 numbers support: *on this golden set, with extraction held fixed, the symbolic
-layer reaches 3.1x the F1 of the same model asked directly and 1.2x the F1 of
-embedding similarity alone, with 87.5% recall against 25.0% and 62.5%.*
+layer reaches F1 68.1%, against 18.6% for the same model asked directly and 46.5%
+for embedding similarity alone, with 100.0% recall against 25.0% and 62.5%.*
 
 The B2 result is the sharper of the two, because it is a proof rather than a
 score. A baseline that sees only the two provision texts gives the *same* verdict

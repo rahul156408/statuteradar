@@ -1,6 +1,6 @@
 # B2 baseline - retrieval similarity, no reasoning
 
-Computed 2026-11-30 by `scripts/run_b2.py`, embeddings `nomic-embed-text` on CPU (768-d, cached in `var/llm_cache/embeddings.json`).
+Computed 2026-12-01 by `scripts/run_b2.py`, embeddings `nomic-embed-text` on CPU (768-d, cached in `var/llm_cache/embeddings.json`).
 
 Each candidate pair is the same erase/retain law pair B1 was asked about. B2 sees **only the two provision texts**: it embeds them, takes the cosine, and labels the pair from a threshold. It never reads the declared retention, so it cannot know whether the organisation keeps contact data for 180 days or 365.
 
@@ -8,7 +8,7 @@ Each candidate pair is the same erase/retain law pair B1 was asked about. B2 see
 
 | system | cases | expected | TP | FP | dup | unlabelled | FN | precision (all) | precision (labelled axes) | recall | F1 | exact cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| engine | 17 | 16 | 14 | 19 | 2 | 17 | 2 | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 |
+| engine | 17 | 16 | 16 | 15 | 0 | 15 | 0 | 51.6% | 100.0% | 100.0% | 68.1% | 4/17 |
 | B1 (LLM-only, same pairs) | 17 | 16 | 4 | 23 | 0 | 14 | 12 | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 |
 | B2 (retrieval-only, dev threshold) | 17 | 16 | 10 | 17 | 0 | 14 | 6 | 37.0% | 76.9% | 62.5% | 46.5% | 2/17 |
 
@@ -70,7 +70,7 @@ Across 14 candidate thresholds the dev F1 spans 15.4% to 46.2% (range 30.8 point
 
 B2 clears 10 of 16 labelled findings with 17 wrong ones, and gets 2/2 of the no-finding cases right. Its recall comes from answering CONFLICT on almost every pair, which is the majority label here; its precision is what that costs. It does not fail because the embeddings are bad - it fails because the question is about an *order*: 180 days against 365 cannot be read off how alike two sentences sound, and the pairs that matter most are the ones that sound most alike.
 
-For contrast, the engine on the same cases and the same scorer reaches 57.1% F1 with 14 correct findings. The gap between 46.5% and 57.1% is not model quality - it is whether the system represents the retention period at all.
+For contrast, the engine on the same cases and the same scorer reaches 68.1% F1 with 16 correct findings. The gap between 46.5% and 68.1% is not model quality - it is whether the system represents the retention period at all.
 
 ## What this baseline cannot show
 

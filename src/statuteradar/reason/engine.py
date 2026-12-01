@@ -189,8 +189,8 @@ def _erasure_finding(
                 f"erasure once the data are no longer necessary, and {retain.citation} "
                 f"requires retention for at least {floor_days} days."
                 + (
-                    f" {len(collapsed)} further erasure provision(s) of the same law "
-                    f"cover this axis and are collapsed into this finding: "
+                    f" {len(collapsed)} further provision(s) cover this axis and are "
+                    f"collapsed into this finding: "
                     + ", ".join(p.citation for p in collapsed)
                     + "."
                     if collapsed
@@ -445,9 +445,37 @@ def analyse(
     # cite. One axis is reported once per law pair *and category*, citing the
     # lowest-numbered erasure provision, with the siblings recorded on the
     # finding instead of duplicated as separate verdicts.
+    #
+    # The same rule applies to retention floors (Phase 10). Two floors from one
+    # law can reach one category - r. 6(1)(e) is traffic-specific and r. 8(3) is
+    # general - and pairing each of them with the same erasure duty emitted two
+    # verdicts on one axis. The strictest floor binds, the rest are collapsed.
     index = 0
-    for retain in sorted(floors, key=lambda p: (p.law.value, p.chunk_id)):
-        for category in effective_categories(profile, retain):
+    floors_by_law: dict[LawCode, list[Predicate]] = {}
+    for floor in floors:
+        floors_by_law.setdefault(floor.law, []).append(floor)
+
+    for retain_law in sorted(floors_by_law, key=lambda code: code.value):
+        law_floors = floors_by_law[retain_law]
+        categories = sorted(
+            {
+                category
+                for floor in law_floors
+                for category in effective_categories(profile, floor)
+            },
+            key=lambda category: category.value,
+        )
+        for category in categories:
+            binding = [
+                floor
+                for floor in law_floors
+                if category in effective_categories(profile, floor)
+            ]
+            # Strictest floor binds; chunk_id breaks ties so order is stable.
+            binding.sort(
+                key=lambda p: (-float(p.numeric.value), p.chunk_id)  # type: ignore[union-attr]
+            )
+            retain, collapsed_floors = binding[0], binding[1:]
             by_law: dict[LawCode, list[Predicate]] = {}
             for erase in erasures:
                 if erase.law is retain.law:
@@ -476,19 +504,27 @@ def analyse(
                         absorbed,
                         [status_of[erase.law], status_of[retain.law]],
                         index,
-                        collapsed,
+                        collapsed + collapsed_floors,
                     )
                 )
 
-    # Rule 2: minimum age for parental consent.
-    consent = [
-        p
-        for p in usable
-        if p.action in CONSENT_ACTIONS
-        and p.modality is not Modality.MUST_NOT
-        and p.numeric is not None
-        and p.numeric.quantity == "min_age_years"
-    ]
+    # Rule 2: minimum age for parental consent. Only for a profile that has
+    # declared it processes children's data: two laws' age thresholds are an
+    # axis only when the subject set contains children. Without this gate the
+    # rule compares ages for every profile where the laws apply, which is a
+    # finding nobody asked about (Phase 10).
+    consent = (
+        [
+            p
+            for p in usable
+            if p.action in CONSENT_ACTIONS
+            and p.modality is not Modality.MUST_NOT
+            and p.numeric is not None
+            and p.numeric.quantity == "min_age_years"
+        ]
+        if profile.children.processes_children_data
+        else []
+    )
     index = 0
     for i, first in enumerate(sorted(consent, key=lambda p: (p.law.value, p.chunk_id))):
         for second in sorted(consent, key=lambda p: (p.law.value, p.chunk_id))[i + 1 :]:

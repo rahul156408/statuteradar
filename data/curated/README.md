@@ -1,6 +1,6 @@
 # Hand-reviewed predicates
 
-Four rows, all hand-written from the corpus text, all marked
+Seven rows, all hand-written from the corpus text, all marked
 `"model": "manual:curated"` and `human_reviewed: true` so they can be excluded
 from any "what the model extracted" claim.
 
@@ -10,6 +10,16 @@ from any "what the model extracted" claim.
 | `dpdp_rules:r_6_1_e` | RETAIN | `retention_days >= 365` | The narrower one-year log duty, used by one case to show a second floor provision. |
 | `gdpr:art_15_1_e` | NOTICE | none | Art. 15(1)(e) requires the controller to *inform* the subject that a right to rectification or erasure exists. The model labelled it ERASE; because chunk ids sort Art. 15 before Art. 17 it then became the citation of the anchor finding, i.e. the wrong provision on the one finding a reader is most likely to check. |
 | `dpdp_act:s_12_1` | ERASE | none | The Act's erasure right, with the qualification its own sentence carries: "in accordance with any requirement or procedure under any law for the time being in force". Confines the India-internal axis to what the statute says. |
+| `gdpr:art_8_1` | OBTAIN_PARENTAL_CONSENT | `min_age_years < 16` | The default EU age below which parental consent is required. The member-state option to lower it to 13 is a permission, not a floor, so 16 is the threshold. |
+| `dpdp_rules:r_10_1` | OBTAIN_PARENTAL_CONSENT | `min_age_years < 18` | The parental-consent duty. The number is not in this rule's own words: it comes from the definition of "child" in the DPDP Act, so the predicate records 18 and `notes` names the source. |
+| `ccpa:s_1798_120_c` | OBTAIN_CONSENT | `min_age_years < 16` | Written as a prohibition, recorded as the consent duty that lifts it: no sale or sharing below 16 without affirmative authorisation. Same threshold as GDPR Art. 8(1). |
+
+The three children's-consent rows were added in Phase 10, because the model left
+all three provisions without a `min_age_years` numeric and the two children cases
+could not be scored at all (`docs/results/eval.md`, before that phase: 4 blocked
+expectations). Their quotes are substrings of the chunk text, copied verbatim and
+checked with `ground()`; for r. 10(1) the age is a legal reading of "child" that
+the `notes` field attributes to the DPDP Act, not to the rule.
 
 ## Why they are not model output
 

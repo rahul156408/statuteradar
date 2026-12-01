@@ -1,6 +1,6 @@
 # B1 baseline - the same cases, no symbolic layer
 
-Computed 2026-11-30 by `scripts/run_baseline.py`, model `qwen2.5:3b` on CPU, temperature 0, one call per case.
+Computed 2026-12-01 by `scripts/run_baseline.py`, model `qwen2.5:3b` on CPU, temperature 0, one call per case.
 
 Answered 17/17 cases. Predicates on disk: 1957; candidate pairs and provision text are the same ones the engine was given, so the only difference is the reasoning.
 
@@ -8,7 +8,7 @@ Answered 17/17 cases. Predicates on disk: 1957; candidate pairs and provision te
 
 | system | cases | expected | TP | FP | dup | unlabelled | FN | precision (all) | precision (labelled axes) | recall | F1 | exact cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| engine | 17 | 16 | 14 | 19 | 2 | 17 | 2 | 42.4% | 100.0% | 87.5% | 57.1% | 3/17 |
+| engine | 17 | 16 | 16 | 15 | 0 | 15 | 0 | 51.6% | 100.0% | 100.0% | 68.1% | 4/17 |
 | B1 (qwen2.5:3b) | 17 | 16 | 4 | 23 | 0 | 14 | 12 | 14.8% | 30.8% | 25.0% | 18.6% | 2/17 |
 
 Both systems are held to the same two labels. The pilot prompt also offered `INDEPENDENT`; the model answered `INDEPENDENT` on all four pairs of the first two cases, i.e. it declined the question, so the comparison forces the binary the engine uses. That refusal is recorded rather than hidden: it is what a 3B model does with this question when it is allowed to abstain.

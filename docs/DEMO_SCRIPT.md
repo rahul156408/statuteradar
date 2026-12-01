@@ -41,9 +41,9 @@ Before you start:
 | --- | --- | --- |
 | labelled golden cases | 17 (10 dev / 7 test) | `docs/results/eval.md` |
 | labelled findings | 16 | `docs/results/eval.md` |
-| engine P / P(labelled axes) / R / F1 | 42.4% / 100.0% / 87.5% / 57.1% | `docs/results/eval.md` |
-| engine exact cases | 3/17 | `docs/results/eval.md` |
-| citation agreement | 14/14 (100.0%) | `docs/results/eval.md` |
+| engine P / P(labelled axes) / R / F1 | 51.6% / 100.0% / 100.0% / 68.1% | `docs/results/eval.md` |
+| engine exact cases | 4/17 | `docs/results/eval.md` |
+| citation agreement | 16/16 (100.0%) | `docs/results/eval.md` |
 | B1 LLM-only F1 | 18.6% (P 14.8%, R 25.0%) | `docs/results/baseline.md` |
 | B2 retrieval-only F1 | 46.5% (P 37.0%, R 62.5%) | `docs/results/retrieval.md` |
 | B2 best possible threshold | 51.2% F1 | `docs/results/retrieval.md` |
@@ -131,9 +131,9 @@ On screen: `0 conflicts`, `2 compatible`. Same two provisions, opposite verdict.
 > "The other card is COMPATIBLE: DPDP Act section 12(1) against DPDP Rules rule
 > 8(3). The golden set does not label that law pair at all. I do not delete it to
 > make the table look cleaner and I do not count it as correct either - it is
-> reported separately, and 17 of the engine's findings land on axes no case labels.
+> reported separately, and 15 of the engine's findings land on axes no case labels.
 > That is annotation coverage, not engine error, and it costs me the headline
-> precision: 42.4% if you count everything, 100.0% on the axes the cases label."
+> precision: 51.6% if you count everything, 100.0% on the axes the cases label."
 
 ### 4:15-5:15 - does it work (three rows, N stated)
 
@@ -142,9 +142,9 @@ Switch to the results table (slide or `docs/results/eval.md`).
 > "17 labelled cases, 10 dev and 7 test, 16 labelled findings, extraction held
 > fixed so this measures the reasoning and not the extraction.
 >
-> The engine: precision 42.4%, or 100.0% on labelled axes, recall 87.5%, F1 57.1%,
-> 3 of 17 cases exactly right. Its citations matched the labelled provision on
-> 14 of 14 findings.
+> The engine: precision 51.6%, or 100.0% on labelled axes, recall 100.0%, F1 68.1%,
+> 4 of 17 cases exactly right. Its citations matched the labelled provision on
+> 16 of 16 findings.
 >
 > The same cases, same pairs, same scorer, given to a 3B model asked directly:
 > F1 18.6%. It answered 2 of the 2 silent cases correctly, so it does not invent
@@ -171,14 +171,14 @@ Switch to the results table (slide or `docs/results/eval.md`).
 ### 5:45-6:00 - limitations, then stop talking
 
 > "What is not here: no kappa, single annotator. No ECE, the confidence is not
-> calibrated. Two of the 16 findings are missed, both children cases, because
-> extraction reads no age from their consent provisions - blocked by input, not by
-> the engine. And three of the four rungs a legal team would ask for - breach
+> calibrated. No labelled finding is missed now, but reaching that needed three
+> hand-reviewed consent predicates: the model read no age from those provisions.
+> And three of the four rungs a legal team would ask for - breach
 > notice, transfers, sectoral regulators - are out of scope by decision, not by
 > omission.
 >
 > The claim is narrow on purpose: on 17 hand-labelled cases, with extraction held
-> fixed, F1 is 57.1% here, 46.5% for embedding similarity and 18.6% for the same
+> fixed, F1 is 68.1% here, 46.5% for embedding similarity and 18.6% for the same
 > model asked directly - and the engine never contradicts a label."
 
 Stop. Do not add "and we plan to..." - the next question is better than your roadmap.
@@ -210,8 +210,8 @@ of a past run, not of a working system, and say so if you use one.
 
 ## Q&A, with the answer you can defend
 
-**"Why is precision 42.4%? That looks bad."**
-Because it counts findings on law pairs no case labels - 17 of them. On the axes the
+**"Why is precision 51.6%? That looks bad."**
+Because it counts findings on law pairs no case labels - 15 of them. On the axes the
 cases label it is 100.0%, with no contradiction of a label. Both numbers are in
 `eval.md`; I report the strict one as the headline so I am not flattering myself.
 
@@ -228,14 +228,15 @@ why the two baselines exist, and why kappa is not reported - one annotator.
 
 **"How do you know the extraction is right?"**
 I don't, completely: 1,957 predicates came from a 3B model with a grounding check,
-and 4 rows are hand-reviewed in `data/curated/`. The engine evaluation holds
-extraction fixed so a wrong predicate is not scored as a wrong inference. The two
-missed findings are exactly where extraction failed - and they are reported as misses,
-not filtered out.
+and 7 rows are hand-reviewed in `data/curated/`. The engine evaluation holds
+extraction fixed so a wrong predicate is not scored as a wrong inference. The three
+children's-consent rows are hand-reviewed precisely because extraction failed there,
+and the gap was reported as a miss until they existed.
 
 **"Two findings look like duplicates."**
 Different data categories, same law pair - each category is a separate arithmetic
-question. The scorer counts a genuine duplicate separately (2 across the golden set);
+question. The scorer counts a genuine duplicate separately (0 across the golden set now
+that one axis is reported once, floors included);
 in the UI I keep one category ticked so the demo does not make you read four cards
 to see one verdict.
 
@@ -246,7 +247,8 @@ Cross-border transfer is deliberately not modelled - `docs/SCOPE.md` says why.
 
 **"What would you do with another month?"**
 A second annotator for kappa; a per-rule error analysis that 16 findings cannot
-support; extraction for the children provisions; and a calibrated confidence that
+support; adjudicating the unlabelled DPDP Act s. 12(1) axis so it is labelled rather than
+suppressed; and a calibrated confidence that
 earns the word "confidence". All four are named as planned in `docs/PLAN.md`, and
 none of them is in a number I have quoted today.
 

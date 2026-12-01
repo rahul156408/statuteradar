@@ -312,6 +312,69 @@ def test_children_consent_difference_is_compatible_not_conflict():
 
 
 # --------------------------------------------------------------------------- #
+# 5b. Phase 10: the children's rule runs only for a children's profile, and two
+#     floors from one law are one axis.
+# --------------------------------------------------------------------------- #
+def test_children_rule_is_silent_without_declared_children_data():
+    """Two laws' age thresholds are an axis only when the profile says it
+    processes children's data; otherwise every adult-only profile in the corpus
+    would sprout a consent finding nobody asked about."""
+    profile = make_profile(category="contact", children=False)
+    report = analyse(
+        profile,
+        [
+            child_predicate(
+                "pred_r10",
+                "dpdp_rules:r_10_1",
+                LawCode.DPDP_RULES,
+                "DPDP Rules 2025, r. 10(1)",
+                18,
+            ),
+            child_predicate(
+                "pred_ccpa",
+                "ccpa:s_1798_120_c",
+                LawCode.CCPA,
+                "Cal. Civ. Code s. 1798.120(c)",
+                16,
+            ),
+        ],
+        today=TODAY,
+    )
+    assert report.findings == []
+
+
+def test_two_floors_from_one_law_produce_one_verdict():
+    """r. 6(1)(e) is traffic-specific and r. 8(3) general, so both reach a
+    traffic-data profile. One axis means one verdict: the strictest floor is
+    cited and the other is recorded as collapsed, not emitted twice."""
+    log_floor = make_predicate(
+        predicate_id="pred_dpdp_r6_1_e",
+        chunk_id="dpdp_rules:r_6_1_e",
+        law=LawCode.DPDP_RULES,
+        action=Action.RETAIN,
+        citation="DPDP Rules 2025, r. 6(1)(e)",
+        numeric=NumericConstraint(
+            quantity="retention_days", op=">=", value=365, unit="days"
+        ),
+        category=DataCategory.TRAFFIC,
+    )
+    report = analyse(
+        make_profile(200, category="traffic_data"),
+        [erase_predicate(), retain_predicate(), log_floor],
+        today=TODAY,
+    )
+    assert len(report.findings) == 1, [f.label for f in report.findings]
+    finding = report.findings[0]
+    assert finding.label is Label.CONFLICT
+    assert {p.citation for p in finding.provisions} == {
+        "GDPR Art. 17(1)(a)",
+        "DPDP Rules 2025, r. 6(1)(e)",
+    }
+    collapsed = " ".join(finding.proof[0].values)
+    assert "DPDP Rules 2025, r. 8(3)" in collapsed and "collapsed" in collapsed
+
+
+# --------------------------------------------------------------------------- #
 # 6. Determinism, and staged commencement.
 # --------------------------------------------------------------------------- #
 def test_same_inputs_give_same_findings():
