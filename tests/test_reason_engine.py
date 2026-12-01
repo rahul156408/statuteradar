@@ -500,3 +500,36 @@ def test_union_or_member_state_law_still_does_not_absorb():
         make_profile(180), [erase_predicate([eu_only]), retain_predicate()]
     )
     assert finding.label is Label.CONFLICT
+
+
+def test_collapsed_siblings_are_limited_to_the_same_provision():
+    """Phase 11: the proof listed every ERASE predicate in a law as a "further
+    provision covering this axis", including GDPR Art. 30(1)(f) (records of
+    processing) and recitals. An over-labelled extraction is not a second
+    erasure duty, and the report must not say the statute says so.
+    """
+    records_of_processing = make_predicate(
+        predicate_id="pred_gdpr_30_1_f",
+        chunk_id="gdpr:art_30_1_f",
+        law=LawCode.GDPR,
+        action=Action.ERASE,
+        citation="GDPR Art. 30(1)(f)",
+    )
+    recital = make_predicate(
+        predicate_id="pred_gdpr_recital_65",
+        chunk_id="gdpr:recital_65",
+        law=LawCode.GDPR,
+        action=Action.ERASE,
+        citation="GDPR Recital 65",
+    )
+    finding = only_finding(
+        make_profile(180),
+        [erase_predicate(), recital, records_of_processing, retain_predicate()],
+    )
+    statement = finding.proof[0].statement
+    values = " ".join(finding.proof[0].values)
+
+    assert "GDPR Art. 30" not in statement and "GDPR Art. 30" not in values
+    assert "Recital 65" not in statement and "Recital 65" not in values
+    assert "collapsed" not in statement, "nothing to collapse: no sibling provision"
+    assert finding.label is Label.CONFLICT

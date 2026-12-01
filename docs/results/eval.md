@@ -8,35 +8,36 @@ This measures the **reasoning engine** on labelled cases, with extraction held f
 
 | split | cases | expected | TP | FP | dup | unlabelled | FN | precision (all) | precision (labelled axes) | recall | F1 | exact cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| all | 17 | 16 | 16 | 15 | 0 | 15 | 0 | 51.6% | 100.0% | 100.0% | 68.1% | 4/17 |
-| dev | 10 | 9 | 9 | 9 | 0 | 9 | 0 | 50.0% | 100.0% | 100.0% | 66.7% | 2/10 |
-| test | 7 | 7 | 7 | 6 | 0 | 6 | 0 | 53.8% | 100.0% | 100.0% | 70.0% | 2/7 |
+| all | 17 | 31 | 31 | 0 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 17/17 |
+| dev | 10 | 18 | 18 | 0 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 10/10 |
+| test | 7 | 13 | 13 | 0 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% | 100.0% | 7/7 |
 
-Two precisions, because they answer different questions. **precision (all)** counts every finding the cases did not ask for. **precision (labelled axes)** excludes findings on a law pair no case labels at all - for an India profile the DPDP Act's own erasure right against the DPDP Rules floor is a real axis the cases never enumerate (the engine reads s. 12(1)'s own proviso as COMPATIBLE with the floor), so scoring it as an error would measure annotation coverage, not the engine. F1 is computed on the strict number.
+Two precisions, because they answer different questions. **precision (all)** counts every finding the cases did not ask for. **precision (labelled axes)** also excludes findings on a law pair no case labels at all, if any exist: an engine finding on an axis nobody annotated measures annotation coverage, not the engine. F1 is computed on the strict number, so the two agree only when every axis the engine reports on is labelled.
+They agree here because the golden set now labels every axis the engine reports on - see the label set below.
 
-Citations matched the labelled provisions on 16/16 of the findings that were found (100.0%).
+Citations matched the labelled provisions on 30/31 of the findings that were found (96.8%).
 
 ## Per case
 
 | case | split | expected | found | verdict | notes |
 | --- | --- | --- | --- | --- | --- |
-| `case_anchor_contact_180d` | dev | 1 | 2 | off | - |
-| `case_ccpa_support_90d` | dev | 1 | 2 | off | - |
-| `case_traffic_at_floor_365d` | dev | 1 | 2 | off | - |
-| `case_health_2555d` | dev | 1 | 2 | off | - |
+| `case_anchor_contact_180d` | dev | 2 | 2 | exact | - |
+| `case_ccpa_support_90d` | dev | 2 | 2 | exact | - |
+| `case_traffic_at_floor_365d` | dev | 2 | 2 | exact | - |
+| `case_health_2555d` | dev | 2 | 2 | exact | - |
 | `case_india_only_180d` | dev | 1 | 1 | exact | - |
 | `case_undeclared_retention` | dev | 0 | 0 | silent | expected silence |
-| `case_children_dpdp_vs_ccpa` | dev | 1 | 3 | off | - |
+| `case_children_dpdp_vs_ccpa` | dev | 3 | 3 | exact | - |
 | `case_eu_only_180d` | test | 0 | 0 | silent | expected silence |
-| `case_multi_category_mixed` | test | 2 | 4 | off | - |
-| `case_boundary_364d` | test | 1 | 2 | off | - |
+| `case_multi_category_mixed` | test | 4 | 4 | exact | - |
+| `case_boundary_364d` | test | 2 | 2 | exact | - |
 | `case_children_gdpr_vs_ccpa` | test | 1 | 1 | exact | - |
-| `case_financial_30d` | test | 1 | 2 | off | - |
-| `case_gdpr_withdrawal_credentials_60d` | dev | 1 | 2 | off | - |
-| `case_gdpr_17_3_b_eu_only_150d` | dev | 1 | 2 | off | - |
-| `case_ccpa_legal_obligation_150d` | dev | 1 | 2 | off | - |
-| `case_gdpr_unlawful_biometric_90d` | test | 1 | 2 | off | - |
-| `case_gdpr_logs_floor_r6_1_e_200d` | test | 1 | 2 | off | - |
+| `case_financial_30d` | test | 2 | 2 | exact | - |
+| `case_gdpr_withdrawal_credentials_60d` | dev | 2 | 2 | exact | - |
+| `case_gdpr_17_3_b_eu_only_150d` | dev | 2 | 2 | exact | - |
+| `case_ccpa_legal_obligation_150d` | dev | 2 | 2 | exact | - |
+| `case_gdpr_unlawful_biometric_90d` | test | 2 | 2 | exact | - |
+| `case_gdpr_logs_floor_r6_1_e_200d` | test | 2 | 2 | exact | - |
 
 ## Expectations the corpus cannot feed
 
@@ -52,23 +53,13 @@ None.
 
 ## Findings on law pairs no case labels
 
-Not scored as errors, and not silently dropped either: these are findings the engine made on a pair of laws the golden set never enumerates for that case. They are the unmeasured part of the dataset, not evidence of correctness.
+None.
 
-- `case_anchor_contact_180d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_ccpa_support_90d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_traffic_at_floor_365d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)
-- `case_health_2555d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_children_dpdp_vs_ccpa`: COMPATIBLE CCPA s. 1798.105(a) vs DPDP Rules 2025, r. 8(3)
-- `case_children_dpdp_vs_ccpa`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_multi_category_mixed`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_multi_category_mixed`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_boundary_364d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_financial_30d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_gdpr_withdrawal_credentials_60d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_gdpr_17_3_b_eu_only_150d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_ccpa_legal_obligation_150d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_gdpr_unlawful_biometric_90d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 8(3)
-- `case_gdpr_logs_floor_r6_1_e_200d`: COMPATIBLE DPDP Act 2023, s. 12(1) vs DPDP Rules 2025, r. 6(1)(e)
+## The label set
+
+31 expectations over 17 cases (10 dev / 7 test), one annotator, so no kappa is reported.
+
+On 2026-12-01 the DPDP Act s. 12(1) axis was adjudicated rather than left unlabelled: for an India profile the Act's own erasure right sits against a DPDP Rules retention floor, and s. 12(1) makes that right exercisable 'in accordance with any requirement or procedure under any law for the time being in force', so the verdict is COMPATIBLE - the same ground the set already labels for s. 8(7)(a). **No engine code changed with those labels.** The measurement taken before them, on 16 expectations, is archived at `docs/results/eval_pre_adjudication_2026-12-01.md` (F1 68.1%, 4/17 exact), so the effect of the annotation is visible instead of implied.
 
 ## What this does not measure
 

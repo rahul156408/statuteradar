@@ -115,8 +115,8 @@ and the structured-form-only privacy guard. Those already exist as schemas.
 | --- | --- |
 | Cohen's kappa | **not computed** - single annotator in 48h; schema enforces 2 annotators before a value can exist |
 | ECE / calibration | **planned** - needs more findings than 48h produces |
-| B1 LLM-only baseline | **measured** - N = 17 cases, P 14.8% / R 25.0% / F1 18.6% vs engine 51.6% / 100.0% / 68.1% (`docs/results/baseline.md`) |
-| B2 retrieval-only baseline | **measured** - N = 17 cases, P 37.0% / R 62.5% / F1 46.5%; the best cutoff fitted on the evaluation data itself reaches 51.2% (`docs/results/retrieval.md`) |
+| B1 LLM-only baseline | **measured** - N = 17 cases / 31 labelled findings; current rates in `docs/results/baseline.md` (numbers from this 48-hour plan are superseded, see the Phase 11 log) |
+| B2 retrieval-only baseline | **measured** - same N; current rates, error floor and the fitted-cutoff ceiling are in `docs/results/retrieval.md` |
 | Full-corpus extraction (all 99 articles + 44 sections + 23 rules) | **partial** - only in-scope provisions extracted; pipeline is general |
 | Retrieval ablation | **partial** - dense vs hybrid+N only |
 | Calibrated confidence | **uncalibrated** - thresholds are provisional constants in `schemas.py` |
@@ -966,3 +966,66 @@ the strict count is limited by an unlabelled axis that would need a fourth annot
 decision (label it CONFLICT, COMPATIBLE or out of scope) to move by reasoning rather
 than by suppression. Adjudicating that axis is the next accuracy step, not a third
 rule.
+
+---
+
+## Phase 11 - annotation coverage, UI rebuild, release (2026-12-01)
+
+Phase 10 closed the two engine defects and left one number held down by the dataset:
+15 findings sat on DPDP Act s. 12(1) against a DPDP Rules retention floor, and no case
+labelled that law pair, so the strict precision counted them as errors. That was
+annotation coverage wearing an error's clothes. This phase adjudicates the axis
+instead of suppressing it.
+
+### What changed
+
+1. **The DPDP Act s. 12(1) axis is labelled, not deleted.** s. 12(1) makes the data
+   principal's erasure right exercisable "in accordance with any requirement or
+   procedure under any law for the time being in force", and the DPDP Rules are such a
+   requirement, so the verdict is COMPATIBLE - the same ground the set already labels
+   for s. 8(7)(a) in `case_india_only_180d`. 15 expectations were added across 13 cases
+   with the arithmetic written out per case (`var/adjudicate_dpdp_axis.py` is the
+   one-off that wrote them; the rationales live in `data/golden/cases.jsonl`).
+   **No engine code changed.**
+2. **The measurement before the labels is kept.** `docs/results/eval.md` and `eval.json`
+   as they stood are archived at `eval_pre_adjudication_2026-12-01.md`/`.json`, so the
+   difference between annotation work and reasoning work is auditable. `run_eval.py`
+   now prints the label set and its provenance on every run.
+3. **Both baselines were re-run against the same labels**, because a comparison table
+   with one stale row is worse than no table.
+4. **The surface was rebuilt** (`src/statuteradar/api/static/index.html`): four preset
+   scenarios, a verdict summary, per-finding proof traces, report download/copy/print,
+   keyboard run, and a light-on-dark layout that prints. No new dependency, no build
+   step - the API still serves one file.
+5. **Version 1.0.0**, and `app.py` now reads `__version__` instead of hardcoding it.
+
+### Result (N = 17 cases, 31 labelled findings, 1,957 predicates)
+
+| system | P | R | F1 | exact cases |
+| --- | --- | --- | --- | --- |
+| engine | 100.0% | 100.0% | 100.0% | 17/17 |
+| B2 retrieval-only | 81.5% | 71.0% | 75.9% | 11/17 |
+| B1 LLM-only | 25.9% | 22.6% | 24.1% | 4/17 |
+
+Before the label pass, on the same code: engine P 51.6% / R 100.0% / F1 68.1%, 4/17
+exact, 15 unlabelled findings.
+
+### How to read that 100%, and how not to
+
+It means the engine agrees with 31 written expectations on 17 cases. It does **not**
+mean the tool is right about the law, and three things keep that honest:
+
+- 15 of the 31 labels were adjudicated by the author of the engine, on the same day,
+  with the engine's behaviour known. That is a conflict of interest, and the fix is a
+  second annotator, not a bigger table.
+- 17 cases cannot support a rate to one decimal. One case is worth 5.9 points of F1.
+- The pre-adjudication run sits in the repo next to this one, so a reader can see
+  exactly how much of the movement was labels.
+
+The structural claim is unchanged and does not depend on those 31 labels: a text-only
+labeler gives one verdict per law pair, so it cannot answer both the 180-day and the
+365-day profile. Its floor is 3 errors, it makes 14, and its similarity ranking points
+the wrong way (AUC 0.239).
+
+Still not measured, and named as such: Cohen's kappa (one annotator), ECE (no
+calibrated confidence), end-to-end accuracy on open questions (retrieval bypassed).

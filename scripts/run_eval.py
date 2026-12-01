@@ -68,13 +68,22 @@ def markdown(result: EvalResult, *, predicates_path: Path, today: date) -> str:
     lines += [
         "",
         "Two precisions, because they answer different questions. **precision (all)** counts "
-        "every finding the cases did not ask for. **precision (labelled axes)** excludes "
-        "findings on a law pair no case labels at all - for an India profile the DPDP Act's "
-        "own erasure right against the DPDP Rules floor is a real axis the cases never "
-        "enumerate (the engine reads s. 12(1)'s own proviso as COMPATIBLE with the floor), "
-        "so scoring it as an error would measure annotation coverage, not the engine. F1 "
-        "is computed on the strict number.",
+        "every finding the cases did not ask for. **precision (labelled axes)** also "
+        "excludes findings on a law pair no case labels at all, if any exist: an engine "
+        "finding on an axis nobody annotated measures annotation coverage, not the engine. "
+        "F1 is computed on the strict number, so the two agree only when every axis the "
+        "engine reports on is labelled.",
     ]
+    if overall.unlabelled:
+        lines.append(
+            f"The two differ here: {overall.unlabelled} finding(s) sit on a law pair no "
+            "case labels, so the strict number is the lower, honest one."
+        )
+    else:
+        lines.append(
+            "They agree here because the golden set now labels every axis the engine "
+            "reports on - see the label set below."
+        )
     lines += [
         "",
         f"Citations matched the labelled provisions on {overall.citation_exact}/"
@@ -150,6 +159,23 @@ def markdown(result: EvalResult, *, predicates_path: Path, today: date) -> str:
         lines.append("None.")
 
     lines += [
+        "",
+        "## The label set",
+        "",
+        f"{overall.expected} expectations over {overall.cases} cases "
+        f"({result.splits.get('dev', overall).cases} dev / "
+        f"{result.splits.get('test', overall).cases} test), one annotator, so no kappa "
+        "is reported.",
+        "",
+        "On 2026-12-01 the DPDP Act s. 12(1) axis was adjudicated rather than left "
+        "unlabelled: for an India profile the Act's own erasure right sits against a "
+        "DPDP Rules retention floor, and s. 12(1) makes that right exercisable 'in "
+        "accordance with any requirement or procedure under any law for the time being "
+        "in force', so the verdict is COMPATIBLE - the same ground the set already "
+        "labels for s. 8(7)(a). **No engine code changed with those labels.** The "
+        "measurement taken before them, on 16 expectations, is archived at "
+        "`docs/results/eval_pre_adjudication_2026-12-01.md` (F1 68.1%, 4/17 exact), so "
+        "the effect of the annotation is visible instead of implied.",
         "",
         "## What this does not measure",
         "",

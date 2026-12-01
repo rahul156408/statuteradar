@@ -21,6 +21,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
+from statuteradar import __version__
 from statuteradar.config import DATA_DIR, PROCESSED_DIR
 from statuteradar.io_jsonl import read_models
 from statuteradar.reason.engine import analyse
@@ -60,7 +61,7 @@ def create_app(predicates_path: Path | None = None) -> FastAPI:
     app = FastAPI(
         title="StatuteRadar",
         description="Cross-jurisdictional data-protection conflict detection. Decision support, not legal advice.",
-        version="0.9.0",
+        version=__version__,
     )
 
     def predicates() -> list[Predicate]:

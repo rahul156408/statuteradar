@@ -93,3 +93,29 @@ def test_every_expectation_cites_a_chunk_in_the_corpus():
                 assert (
                     provision in citations
                 ), f"{case.case_id}: {provision!r} is not a citation in the corpus"
+
+
+def test_the_committed_labels_cover_every_finding_the_engine_makes():
+    """A guard, not a trophy: if the engine starts reporting on an axis no case
+    labels, or stops matching a label it has, this fails before the number in
+    `docs/results/eval.md` can go stale.
+
+    The 2026-12-01 adjudication added the DPDP Act s. 12(1) axis precisely because
+    those findings were scored as false positives on unlabelled ground. Annotation
+    coverage is a property of this file, so it is checked here rather than trusted.
+    """
+    from statuteradar.eval import score_cases
+    from statuteradar.io_jsonl import read_models
+    from statuteradar.schemas import Predicate
+
+    predicates = read_models(PROCESSED / "predicates.jsonl", Predicate)
+    result = score_cases(load_cases(), predicates)
+
+    assert result.overall.unlabelled == 0, (
+        "engine findings on an axis no case labels: "
+        f"{[item for case in result.cases for item in case.unlabelled]}"
+    )
+    assert result.overall.spurious == 0
+    assert result.overall.missed == 0
+    assert result.overall.duplicates == 0
+    assert result.overall.exact_cases == result.overall.cases

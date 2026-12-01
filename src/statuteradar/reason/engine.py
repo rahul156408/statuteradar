@@ -91,6 +91,23 @@ def necessity_horizon_days(profile: Profile, category: DataCategory) -> int | No
     return days
 
 
+def citation_family(citation: str) -> str:
+    """The provision a citation belongs to, ignoring sub-paragraphs.
+
+    ``GDPR Art. 17(1)(a)`` and ``GDPR Art. 17(3)`` are both ``GDPR Art. 17``;
+    ``GDPR Recital 65 (part 2)`` is ``GDPR Recital 65``.
+
+    Used to keep the collapsed list honest. Every ERASE predicate in a law is a
+    candidate sibling, but extraction also labels Art. 30(1)(f) (records of
+    processing) and recitals as ERASE, and those are not further statements of
+    the same erasure duty. Listing them under "further provision(s) cover this
+    axis" asserts something false about the statute, so the collapsed list is
+    restricted to siblings of the cited provision.
+    """
+    head = citation.split("(", 1)[0]
+    return " ".join(head.split())
+
+
 def exception_absorbs_retention(text: str, retaining_law: LawCode) -> bool:
     """Does this exception clause let the erasing duty yield to a retention duty?
 
@@ -189,8 +206,8 @@ def _erasure_finding(
                 f"erasure once the data are no longer necessary, and {retain.citation} "
                 f"requires retention for at least {floor_days} days."
                 + (
-                    f" {len(collapsed)} further provision(s) cover this axis and are "
-                    f"collapsed into this finding: "
+                    f" {len(collapsed)} further provision(s) of the same instrument "
+                    f"bear on this axis and are collapsed into this finding: "
                     + ", ".join(p.citation for p in collapsed)
                     + "."
                     if collapsed
@@ -485,7 +502,20 @@ def analyse(
                 by_law.setdefault(erase.law, []).append(erase)
             for law in sorted(by_law, key=lambda code: code.value):
                 siblings = sorted(by_law[law], key=lambda p: p.chunk_id)
-                erase, collapsed = siblings[0], siblings[1:]
+                erase = siblings[0]
+                # Collapse only siblings of the same provision (Phase 11). An
+                # ERASE label on Art. 30 or on a recital is extraction noise, not
+                # a second erasure duty, and must not be described as one.
+                family = citation_family(erase.citation)
+                collapsed: list[Predicate] = []
+                cited_already = {erase.citation}
+                for sibling in siblings[1:]:
+                    if citation_family(sibling.citation) != family:
+                        continue
+                    if sibling.citation in cited_already:
+                        continue
+                    cited_already.add(sibling.citation)
+                    collapsed.append(sibling)
                 horizon = necessity_horizon_days(profile, category)
                 if horizon is None:
                     continue

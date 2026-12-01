@@ -169,6 +169,7 @@ def main() -> int:
         "| system | cases | expected | TP | FP | dup | unlabelled | FN | precision (all) | precision (labelled axes) | recall | F1 | exact cases |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
+    engine_row = engine["overall"] if engine else None
     if engine:
         e = engine["overall"]
         lines.append(
@@ -217,9 +218,18 @@ def main() -> int:
             "symbolic layer exists to prevent."
         ),
         "",
-        "The engine's own errors are almost entirely findings on an axis the cases never "
-        "label; it does not contradict labels, which is a different and more dangerous kind "
-        "of mistake.",
+        (
+            "The engine, scored by the same rules, contradicts no label and misses none: "
+            "its errors are zero here, while B1 both contradicts labels and misses them. "
+            "That is the distinction that matters - a finding nobody expected is a "
+            "question, a verdict that contradicts a labelled one is a wrong answer."
+            if engine_row is not None
+            and engine_row["false_positives"] == 0
+            and engine_row["false_negatives"] == 0
+            else "The engine's own errors are almost entirely findings on an axis the cases "
+            "never label; it does not contradict labels, which is a different and more "
+            "dangerous kind of mistake."
+        ),
     ]
     lines += [
         "",

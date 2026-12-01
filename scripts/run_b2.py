@@ -276,10 +276,22 @@ def main() -> int:
         f"**{auc_high if auc_high is None else round(auc_high, 3)}** over "
         f"{len(positives)} conflict-labelled and {len(negatives)} compatible-labelled law "
         f"pairs ({unlabelled_pairs} pairs on axes no case labels, {ambiguous_pairs} with "
-        "contradictory labels, both excluded). Near 0.5 means the cosine ranks the two "
-        "kinds about equally well. It is a weaker argument than the table above: with "
-        "these counts it only says the signals are not ordered, and the table says why "
-        "no ordering could work.",
+        "contradictory labels, both excluded). "
+        + (
+            "Near 0.5, i.e. the cosine ranks the two kinds about equally well."
+            if auc_high is None or 0.4 <= auc_high <= 0.6
+            else (
+                "Above 0.5, so similarity leans the right way but weakly."
+                if auc_high > 0.6
+                else "Below 0.5: the ranking points the wrong way. The pairs the labels "
+                "call compatible are the ones that read most alike, so a cutoff that "
+                "treats low similarity as conflict works only because most pairs are "
+                "compatible - it is reading the base rate, not the law."
+            )
+        )
+        + " It is a weaker argument than the table above: with these counts it only "
+        "says the signals are not ordered, and the table says why no ordering could "
+        "work.",
         "",
         f"### How much does the cutoff matter?" "",
         f"Across {len(sweep)} candidate thresholds the dev F1 spans "

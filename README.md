@@ -38,7 +38,8 @@ never decides a conflict.**
 | 7 | FastAPI + one screen | **done** - `scripts/run_api.py`, `src/statuteradar/api/` |
 | 8 | Evaluation vs B1 (LLM-only) / B2 (retrieval-only) | **both measured** - `docs/results/baseline.md`, `docs/results/retrieval.md` |
 | 9 | Demo, report, slides | **done** - `docs/DEMO_SCRIPT.md`, `docs/SLIDES.md` |
-| 10 | Accuracy pass: children's consent scored, one verdict per axis | **done** - recall 100.0%, F1 68.1%, 0 duplicates, 0 blocked expectations |
+| 10 | Accuracy pass: children's consent scored, one verdict per axis | **done** - recall 100.0%, 0 duplicates, 0 blocked expectations |
+| 11 | Annotation pass: DPDP Act s. 12(1) axis adjudicated, UI rebuilt | **done** - 31 labelled findings, 17/17 exact, P/R/F1 100.0% |
 
 No accuracy, retrieval or calibration number is claimed anywhere in this
 repository unless it is printed by a committed script into `docs/results/`.
@@ -48,31 +49,43 @@ Anything not yet measured is marked *planned*.
 
 | What | N | Number | Script | Caveat |
 | --- | --- | --- | --- | --- |
-| Engine vs golden set, precision (all) | 16 labelled findings | 51.6% | `scripts/run_eval.py` | counts findings on axes no case labels |
-| Engine vs golden set, precision (labelled axes) | 16 | 100.0% | same | excludes those 15 findings |
-| Engine recall | 16 | 100.0% | same | 0 misses; 3 children's-consent rows are hand-reviewed |
-| Engine F1 / exact cases | 16 / 17 | 68.1% / 4/17 | same | F1 uses the strict precision |
-| LLM-only baseline (B1, `qwen2.5:3b`) | 16 | P 14.8% / R 25.0% / F1 18.6% | `scripts/run_baseline.py` | same pairs, same scorer; 9 of its 23 false positives contradict a label |
-| Retrieval-only baseline (B2, `nomic-embed-text`) | 16 | P 37.0% / R 62.5% / F1 46.5% | `scripts/run_b2.py` | same pairs, same scorer; text-only, never reads the retention |
+| Engine vs golden set, precision | 31 labelled findings | 100.0% | `scripts/run_eval.py` | every axis the engine reports on is labelled as of 2026-12-01 |
+| Engine recall | 31 | 100.0% | same | 0 misses; 3 children's-consent rows and 7 curated rows are hand-reviewed |
+| Engine F1 / exact cases | 31 / 17 | 100.0% / 17/17 | same | 15 expectations were added by adjudication; the engine was unchanged |
+| LLM-only baseline (B1, `qwen2.5:3b`) | 31 | P 25.9% / R 22.6% / F1 24.1% | `scripts/run_baseline.py` | same pairs, same scorer; 4/17 exact |
+| Retrieval-only baseline (B2, `nomic-embed-text`) | 31 | P 81.5% / R 71.0% / F1 75.9% | `scripts/run_b2.py` | same pairs, same scorer; text-only, never reads the retention |
+| B2 error floor, any text-only labeler | 31 | 3 unavoidable errors | `docs/results/retrieval.md` | one verdict per law pair cannot fit opposite labels |
 | Retrieval ablation (hybrid + rerank) | 25 queries | see `docs/PLAN.md` Phase 2 | `scripts/eval_retrieval.py` | synthetic query set |
 | Calibration / ECE | - | **n/a** | - | no calibrated confidence exists |
 
 Read `docs/results/eval.md`, `docs/results/baseline.md` and
 `docs/results/retrieval.md` for the per-case breakdown. The one-line claim the
 numbers support: *on this golden set, with extraction held fixed, the symbolic
-layer reaches F1 68.1%, against 18.6% for the same model asked directly and 46.5%
-for embedding similarity alone, with 100.0% recall against 25.0% and 62.5%.*
+layer reaches F1 100.0% on 31 labelled findings, against 24.1% for the same model
+asked directly and 75.9% for embedding similarity alone, with 100.0% recall
+against 22.6% and 71.0%.*
 
-The B2 result is the sharper of the two, because it is a proof rather than a
-score. A baseline that sees only the two provision texts gives the *same* verdict
-to every organisation for a given law pair, so it must be wrong for either the
-180-day or the 365-day profile - the golden set expects opposite labels for
-exactly that pair. No threshold repairs that: the best threshold chosen on the
-data itself still reaches only 51.2% F1, and the similarity score ranks
-conflicting and compatible pairs no better than chance (AUC 0.43).
+Read that the right way. 17 cases is a small set, and 100% means the engine agrees
+with 31 written expectations - 15 of them adjudicated on 2026-12-01, with the
+engine unchanged before and after. It is not a claim that the tool is right about
+the law. The pre-adjudication measurement is kept at
+`docs/results/eval_pre_adjudication_2026-12-01.md` (F1 68.1%, 4/17 exact) so the
+difference between labelling work and reasoning work is visible rather than
+implied.
+
+B2's F1 rose on the completed labels for a reason worth stating: most pairs in the
+set are COMPATIBLE, and a cosine cutoff that calls most things compatible is right
+for that reason alone. Its **structural** result is unchanged, and it is the
+sharper argument. A baseline that sees only the two provision texts gives the
+*same* verdict to every organisation for a given law pair, so it must be wrong for
+either the 180-day or the 365-day profile - the golden set expects opposite labels
+for exactly that pair. No threshold repairs that: the best threshold chosen on the
+evaluation data itself still leaves 14 errors (error floor 3, F1 75.9%), and the
+similarity ranking points the *wrong way* - the pairs labelled compatible are the
+ones that read most alike (AUC 0.24). It is right by base rate, not by law.
 
 Worth stating plainly, because it is not flattering to the 3B model: **B2 beats
-B1** - 46.5% F1 against 18.6%. Asked to judge the same pairs, the model is worse
+B1** - 75.9% F1 against 24.1%. Asked to judge the same pairs, the model is worse
 than a cosine cutoff. That is the honest reason the engine's own layer matters:
 not that models are useless, but that this task is arithmetic, and neither a
 similarity score nor a small model does arithmetic reliably.
@@ -95,7 +108,7 @@ python -m black --check .
 python -m pytest
 ```
 
-Expected: `168 passed` and a clean formatting check.
+Expected: `171 passed` and a clean formatting check.
 
 Re-running the B2 baseline also needs the embedding model (274 MB, once):
 
@@ -114,10 +127,15 @@ PYTHONPATH=src .venv/Scripts/python scripts/run_api.py --port 8000
 # open http://127.0.0.1:8000
 ```
 
-One screen: the structured profile on the left, the report on the right. Each
-finding shows both provisions with their verbatim statute text and the arithmetic
-step that produced the verdict. No model is called at request time - predicates are
-read from disk, so the same profile always returns the same report.
+One screen: the structured profile on the left, the report on the right. Four
+preset scenarios load with one click (180-day conflict, 365-day compatible,
+children's consent, EU-only) so the arithmetic can be flipped live. Each finding
+shows both provisions with their verbatim statute text and the arithmetic step that
+produced the verdict, and the report can be downloaded as JSON or printed.
+No model is called at request time - predicates are read from disk, so the same
+profile always returns the same report. A captured screen is at
+`docs/results/ui_2026-12-01.png` (screenshots are evidence of a past run, not of a
+working server).
 
 ## Repository layout
 

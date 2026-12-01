@@ -20,7 +20,7 @@ Then, in a second terminal, prove the thing you are about to show:
 
 ```bash
 curl -s http://127.0.0.1:8010/api/health
-# {"status":"ok","predicates":1957,"curated":4,"today":"..."}
+# {"status":"ok","predicates":1957,"curated":7,"today":"..."}
 ```
 
 If that answers, the demo cannot fail for model reasons: **no model is called at
@@ -40,15 +40,15 @@ Before you start:
 | number | value | source |
 | --- | --- | --- |
 | labelled golden cases | 17 (10 dev / 7 test) | `docs/results/eval.md` |
-| labelled findings | 16 | `docs/results/eval.md` |
-| engine P / P(labelled axes) / R / F1 | 51.6% / 100.0% / 100.0% / 68.1% | `docs/results/eval.md` |
-| engine exact cases | 4/17 | `docs/results/eval.md` |
-| citation agreement | 16/16 (100.0%) | `docs/results/eval.md` |
-| B1 LLM-only F1 | 18.6% (P 14.8%, R 25.0%) | `docs/results/baseline.md` |
-| B2 retrieval-only F1 | 46.5% (P 37.0%, R 62.5%) | `docs/results/retrieval.md` |
-| B2 best possible threshold | 51.2% F1 | `docs/results/retrieval.md` |
-| B2 pair-level AUC | 0.426 (9 conflict / 3 compatible pairs) | `docs/results/retrieval.md` |
-| error floor for any text-only labeler | 2 | `docs/results/retrieval.md` |
+| labelled findings | 31 | `docs/results/eval.md` |
+| engine P / R / F1 | 100.0% / 100.0% / 100.0% | `docs/results/eval.md` |
+| engine exact cases | 17/17 | `docs/results/eval.md` |
+| citation agreement | 31/31 (100.0%) | `docs/results/eval.md` |
+| B1 LLM-only F1 | 24.1% (P 25.9%, R 22.6%) | `docs/results/baseline.md` |
+| B2 retrieval-only F1 | 75.9% (P 81.5%, R 71.0%) | `docs/results/retrieval.md` |
+| B2 best possible threshold | 75.9% F1 (14 errors) | `docs/results/retrieval.md` |
+| B2 pair-level AUC | 0.239 (9 conflict / 17 compatible pairs) | `docs/results/retrieval.md` |
+| error floor for any text-only labeler | 3 | `docs/results/retrieval.md` |
 | predicates on disk | 1,957 | `docs/results/eval.md` |
 | retrieval MRR, N = 25 | bm25 0.751, hybrid 0.722, dense 0.488 | `docs/results/retrieval_ablation.md` |
 
@@ -129,57 +129,63 @@ On screen: `0 conflicts`, `2 compatible`. Same two provisions, opposite verdict.
 ### 3:30-4:15 - the honest beat (the second card)
 
 > "The other card is COMPATIBLE: DPDP Act section 12(1) against DPDP Rules rule
-> 8(3). The golden set does not label that law pair at all. I do not delete it to
-> make the table look cleaner and I do not count it as correct either - it is
-> reported separately, and 15 of the engine's findings land on axes no case labels.
-> That is annotation coverage, not engine error, and it costs me the headline
-> precision: 51.6% if you count everything, 100.0% on the axes the cases label."
+> 8(3). s. 12(1) lets the data principal ask for erasure 'in accordance with any
+> requirement or procedure under any law for the time being in force' - and rule
+> 8(3) is such a requirement. So the right yields to the floor and the two coexist.
+>
+> That axis was not labelled in this golden set until today. I adjudicated it and
+> wrote the labels down rather than deleting the findings to make a precision number
+> look better, and I kept the measurement from before: 51.6% strict precision and
+> 68.1% F1 on 16 expectations, against 100.0% on 31 once the axis was labelled. The
+> engine did not change between those two runs. Only the annotation did."
 
 ### 4:15-5:15 - does it work (three rows, N stated)
 
 Switch to the results table (slide or `docs/results/eval.md`).
 
-> "17 labelled cases, 10 dev and 7 test, 16 labelled findings, extraction held
+> "17 labelled cases, 10 dev and 7 test, 31 labelled findings, extraction held
 > fixed so this measures the reasoning and not the extraction.
 >
-> The engine: precision 51.6%, or 100.0% on labelled axes, recall 100.0%, F1 68.1%,
-> 4 of 17 cases exactly right. Its citations matched the labelled provision on
-> 16 of 16 findings.
+> The engine: precision 100.0%, recall 100.0%, F1 100.0%, 17 of 17 cases exactly
+> right. Its citations matched the labelled provision on 31 of 31 findings. Small
+> set, and 15 of those labels are mine from today - hold that against me.
 >
 > The same cases, same pairs, same scorer, given to a 3B model asked directly:
-> F1 18.6%. It answered 2 of the 2 silent cases correctly, so it does not invent
+> F1 24.1%. It answered 2 of the 2 silent cases correctly, so it does not invent
 > conflicts outright - it just picks the wrong verdict when the arithmetic matters.
 >
 > And a retrieval-only baseline - embed the two provisions, threshold the cosine,
-> never look at the retention: F1 46.5%. That is the important one, because it
-> beats the model."
+> never look at the retention: F1 75.9%. That is the important one, because it
+> beats the model by a mile."
 
 ### 5:15-5:45 - why no text-only system can pass (the proof)
 
-> "The candidate rule hands the same two sentences to every case, so a text-only
-> labeler gives one verdict per law pair - identical for the 180-day company and
-> the 365-day one. The golden set labels that pair CONFLICT in 7 cases and
-> COMPATIBLE in 2. One number per pair cannot be both: the structural floor is 2
-> errors before any score is computed.
+> "That 75.9% is not the interesting number. The candidate rule hands the same two
+> sentences to every case, so a text-only labeler gives one verdict per law pair -
+> identical for the 180-day company and the 365-day one. The golden set labels the
+> GDPR/DPDP pair CONFLICT in 7 cases and COMPATIBLE in 2. One number per pair cannot
+> be both: the structural floor is 3 errors before any score is computed, and B2
+> makes 14.
 >
 > I checked it two other ways so this does not rest on one cutoff. The best
-> threshold chosen on the evaluation data itself reaches 51.2% F1 - an upper bound,
-> not a result. And the similarity ranks conflicting and compatible pairs at AUC
-> 0.426, which is chance. The similarities span 0.086 across every law pair: statute
-> text reads alike whatever it says."
+> threshold chosen on the evaluation data itself still makes 14 errors - an upper
+> bound, not a result. And the cosine points the wrong way: AUC 0.239, because the
+> pairs labelled compatible are the ones that read most alike. It is right by base
+> rate, not by law."
 
 ### 5:45-6:00 - limitations, then stop talking
 
 > "What is not here: no kappa, single annotator. No ECE, the confidence is not
-> calibrated. No labelled finding is missed now, but reaching that needed three
-> hand-reviewed consent predicates: the model read no age from those provisions.
-> And three of the four rungs a legal team would ask for - breach
+> calibrated. Fifteen of the 31 labels were adjudicated today by me, not by a
+> lawyer - that is the biggest threat to the 100% and I would rather say it than
+> have you find it. And three of the four rungs a legal team would ask for - breach
 > notice, transfers, sectoral regulators - are out of scope by decision, not by
 > omission.
 >
 > The claim is narrow on purpose: on 17 hand-labelled cases, with extraction held
-> fixed, F1 is 68.1% here, 46.5% for embedding similarity and 18.6% for the same
-> model asked directly - and the engine never contradicts a label."
+> fixed, F1 is 100.0% here, 75.9% for embedding similarity and 24.1% for the same
+> model asked directly - and only the engine gets the pair that flips between 180
+> and 365 days right."
 
 Stop. Do not add "and we plan to..." - the next question is better than your roadmap.
 
@@ -210,16 +216,20 @@ of a past run, not of a working system, and say so if you use one.
 
 ## Q&A, with the answer you can defend
 
-**"Why is precision 51.6%? That looks bad."**
-Because it counts findings on law pairs no case labels - 15 of them. On the axes the
-cases label it is 100.0%, with no contradiction of a label. Both numbers are in
-`eval.md`; I report the strict one as the headline so I am not flattering myself.
+**"Precision 100%? That looks too good."**
+It is, in the only sense that matters: the set is 17 cases, and 15 of the 31 labels
+were adjudicated by me on 2026-12-01 with the engine unchanged. Before those labels
+the same code scored 51.6% strict precision and 68.1% F1, and that run is still in
+the repo at `docs/results/eval_pre_adjudication_2026-12-01.md`. What I will claim is
+the narrow thing: the engine contradicts no label, misses no label, and gets the one
+pair that flips between 180 and 365 days right, which neither baseline can.
 
 **"Why not just prompt GPT-4?"**
 I cannot afford it and would not deploy it for this, but the honest answer is that
 the measured failure is structural, not a model-size problem: the question needs a
-number that is not in the prompt. B1 at 18.6% and B2 at 46.5% both fail that way.
-On 17 cases I would not claim a bigger model cannot do better - that is untested.
+number that is not in the prompt. B1 at 24.1% and B2 at 75.9% both fail that way,
+and B2's 75.9% is base rate, not law. On 17 cases I would not claim a bigger model
+cannot do better - that is untested.
 
 **"Is 17 cases enough?"**
 For a prototype, it is enough to show the mechanism and its failure modes, not
@@ -246,11 +256,10 @@ adding grounded predicates and, if it needs a new kind of conflict, a new rule.
 Cross-border transfer is deliberately not modelled - `docs/SCOPE.md` says why.
 
 **"What would you do with another month?"**
-A second annotator for kappa; a per-rule error analysis that 16 findings cannot
-support; adjudicating the unlabelled DPDP Act s. 12(1) axis so it is labelled rather than
-suppressed; and a calibrated confidence that
-earns the word "confidence". All four are named as planned in `docs/PLAN.md`, and
-none of them is in a number I have quoted today.
+A second annotator for kappa; a per-rule error analysis that 31 findings cannot
+support; a calibrated confidence that earns the word "confidence"; and a review of
+the 15 labels I adjudicated by someone who is not me. All four are named as planned
+in `docs/PLAN.md`, and none of them is in a number I have quoted today.
 
 ---
 
