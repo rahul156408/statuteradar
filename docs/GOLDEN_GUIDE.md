@@ -2,7 +2,8 @@
 
 Status: **draft**. 17 cases, one annotator (`annotator_a`), no adjudication, no
 kappa. Every case is machine-validated by `tests/test_golden_cases.py`; none has
-been labelled twice yet.
+been labelled twice yet. The blind kit and the kappa script are built and
+committed (`docs/ANNOTATION_KIT.md`) - what is missing is the second person.
 
 Files:
 
@@ -183,8 +184,9 @@ against the invention.
 Kappa is a statistic over a *set* of labels, so it cannot be computed for
 individual cases. The rule is:
 
-1. The **whole dev split** (cases 1-7 plus 13-15: 10 cases, 9 expected
-   findings) is labelled independently by `annotator_b`, blind to
+1. The **whole set** (all 17 cases, since kappa needs the same items on both
+   sides and the test labels are only used for agreement, never merged into a
+   tuned model) is labelled independently by `annotator_b`, blind to
    `annotator_a`'s answers and blind to the engine output.
 2. Disagreements are adjudicated in writing; the adjudicated label goes into
    `expected`, and the pre-adjudication pair is kept in the notes so kappa stays
@@ -193,13 +195,31 @@ individual cases. The rule is:
    `annotators` - the schema refuses a kappa with fewer than two annotators, and
    that refusal is the point.
 
+**The kit that makes step 1 possible** (`docs/ANNOTATION_KIT.md`):
+
+```bash
+PYTHONPATH=src .venv/Scripts/python scripts/build_annotation_kit.py
+# send data/annotation/sheet.html to annotator B, get labels_<name>.jsonl back
+PYTHONPATH=src .venv/Scripts/python scripts/cohen_kappa.py \
+    --a data/annotation/annotator_a.jsonl --b data/annotation/labels_<name>.jsonl
+```
+
+The worksheet strips the verdict, the rationale, the case notes and the case id
+(several name their answer), and quotes each provision from the ingested corpus.
+It covers 15 labelable cases and 31 cells; the two cases that expect silence have
+no cell to judge and are not shown. Four of A's 31 rows - the multi-category
+case - cannot be keyed to a cell because `ExpectedFinding` has no `data_category`
+field, so they are excluded from the metric and kept for adjudication rather than
+guessed at.
+
 Report two kappas, both with N: a binary *conflict present / not present* per
-case (N = 10 for the dev split) and a per-expectation label agreement (N = 9).
-N = 10 is still too small for a stable kappa; expect a wide interval and say so.
-A defensible number needs ~30 cases; until then the honest line is "kappa
-computed on N = 10, not yet meaningful". (The earlier draft of this section
-said the dev split carried 10 expected findings; it carries 9 - 10 was the
-whole-dataset count.)
+case and a cell-by-cell verdict agreement. With the current set that is N = 26
+cells and N = 13 cases (a case with an abstention is dropped from the case-level
+metric). Both are far too small for a stable kappa; expect a wide interval and
+say so. A defensible number needs ~30 cases per class; until then the honest line
+is "kappa computed on N = 26, not yet meaningful". `--demo` runs the whole
+pipeline against a synthetic copy of A's labels and prints in its own report that
+it is not a measurement - useful exactly once, to prove the scripts work.
 
 **Cases most likely to be disagreed on** - double-label these first:
 

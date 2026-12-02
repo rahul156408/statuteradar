@@ -256,10 +256,11 @@ adding grounded predicates and, if it needs a new kind of conflict, a new rule.
 Cross-border transfer is deliberately not modelled - `docs/SCOPE.md` says why.
 
 **"What would you do with another month?"**
-A second annotator for kappa; a per-rule error analysis that 31 findings cannot
-support; a calibrated confidence that earns the word "confidence"; and a review of
-the 15 labels I adjudicated by someone who is not me. All four are named as planned
-in `docs/PLAN.md`, and none of them is in a number I have quoted today.
+A second annotator for kappa - the blind worksheet and the kappa script are built
+and tested, so this is now a person, not a task (`docs/ANNOTATION_KIT.md`); a
+per-rule error analysis that 31 findings cannot support; a calibrated confidence
+that earns the word "confidence"; and a review of the 15 labels I adjudicated by
+someone who is not me. None of them is in a number I have quoted today.
 
 ---
 

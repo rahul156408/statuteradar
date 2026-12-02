@@ -32,7 +32,7 @@ never decides a conflict.**
 | 1 | Ingestion + chunking (2,163 chunks, 3 jurisdictions) | **done** |
 | 2 | Retrieval (dense + BM25 + RRF + rerank) | **done** - ablation in `docs/PLAN.md` (N = 25) |
 | 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 1,957 predicates; full re-run stopped, see Phase 6 log |
-| 4 | Golden dataset (17 cases) | **done** - single annotator, so no kappa |
+| 4 | Golden dataset (17 cases) | **done** - single annotator, so no kappa; blind kit + kappa script ready (`docs/ANNOTATION_KIT.md`) |
 | 5 | Applicability filter + constraint engine (2 rules) | **done** |
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
 | 7 | FastAPI + one screen | **done** - `scripts/run_api.py`, `src/statuteradar/api/` |

@@ -1,0 +1,161 @@
+{
+  "annotators": [
+    "annotator_a",
+    "annotator_b_demo (synthetic)"
+  ],
+  "items": {
+    "metric": "item verdict",
+    "labels": [
+      "CONFLICT",
+      "COMPATIBLE",
+      "INDEPENDENT"
+    ],
+    "n": 26,
+    "agreed": 22,
+    "observed_agreement": 0.8462,
+    "expected_agreement": 0.5222,
+    "kappa": 0.678,
+    "excluded_unsure": 1,
+    "reason": "",
+    "matrix": {
+      "CONFLICT": {
+        "CONFLICT": 7,
+        "COMPATIBLE": 1,
+        "INDEPENDENT": 1
+      },
+      "COMPATIBLE": {
+        "CONFLICT": 2,
+        "COMPATIBLE": 15,
+        "INDEPENDENT": 0
+      },
+      "INDEPENDENT": {
+        "CONFLICT": 0,
+        "COMPATIBLE": 0,
+        "INDEPENDENT": 0
+      }
+    },
+    "totals_a": {
+      "CONFLICT": 9,
+      "COMPATIBLE": 17,
+      "INDEPENDENT": 0
+    },
+    "totals_b": {
+      "CONFLICT": 9,
+      "COMPATIBLE": 16,
+      "INDEPENDENT": 1
+    }
+  },
+  "cases": {
+    "metric": "case has a conflict",
+    "labels": [
+      "CONFLICT",
+      "NO_CONFLICT"
+    ],
+    "n": 13,
+    "agreed": 9,
+    "observed_agreement": 0.6923,
+    "expected_agreement": 0.5266,
+    "kappa": 0.35,
+    "excluded_unsure": 0,
+    "reason": "",
+    "matrix": {
+      "CONFLICT": {
+        "CONFLICT": 6,
+        "NO_CONFLICT": 2
+      },
+      "NO_CONFLICT": {
+        "CONFLICT": 2,
+        "NO_CONFLICT": 3
+      }
+    },
+    "totals_a": {
+      "CONFLICT": 8,
+      "NO_CONFLICT": 5
+    },
+    "totals_b": {
+      "CONFLICT": 8,
+      "NO_CONFLICT": 5
+    }
+  },
+  "coverage": {
+    "items_in_a": 31,
+    "items_in_b": 27,
+    "matched_items": 27,
+    "only_in_a": [],
+    "only_in_b": [],
+    "unlabelled_in_b": [],
+    "excluded_not_comparable": [
+      "i_eb51ef3b1935",
+      "i_eb51ef3b1935-2",
+      "i_43ae7a5816c9",
+      "i_43ae7a5816c9-2"
+    ],
+    "cases_in_a": 15,
+    "cases_in_b": 14
+  },
+  "disagreements": [
+    {
+      "item_id": "i_ffd4e4b598a3",
+      "case_id": "case_ccpa_support_90d",
+      "alias": "Case 04",
+      "category": "erasure_vs_retention",
+      "data_category": "contact",
+      "provision_a": "CCPA s. 1798.105(a)",
+      "provision_b": "DPDP Rules 2025, r. 8(3)",
+      "annotator_a": "CONFLICT",
+      "annotator_b": "INDEPENDENT",
+      "note_b": "synthetic flip for the pipeline check"
+    },
+    {
+      "item_id": "i_665548277695",
+      "case_id": "case_traffic_at_floor_365d",
+      "alias": "Case 16",
+      "category": "erasure_vs_retention",
+      "data_category": "traffic_data",
+      "provision_a": "GDPR Art. 17(1)(a)",
+      "provision_b": "DPDP Rules 2025, r. 8(3)",
+      "annotator_a": "COMPATIBLE",
+      "annotator_b": "CONFLICT",
+      "note_b": "synthetic flip for the pipeline check"
+    },
+    {
+      "item_id": "i_b1a0e88494bb",
+      "case_id": "case_health_2555d",
+      "alias": "Case 13",
+      "category": "erasure_vs_retention",
+      "data_category": "health",
+      "provision_a": "DPDP Act 2023, s. 12(1)",
+      "provision_b": "DPDP Rules 2025, r. 8(3)",
+      "annotator_a": "COMPATIBLE",
+      "annotator_b": "CONFLICT",
+      "note_b": "synthetic flip for the pipeline check"
+    },
+    {
+      "item_id": "i_4657bd3e51ed",
+      "case_id": "case_boundary_364d",
+      "alias": "Case 02",
+      "category": "erasure_vs_retention",
+      "data_category": "contact",
+      "provision_a": "GDPR Art. 17(1)(a)",
+      "provision_b": "DPDP Rules 2025, r. 8(3)",
+      "annotator_a": "CONFLICT",
+      "annotator_b": "COMPATIBLE",
+      "note_b": "synthetic flip for the pipeline check"
+    },
+    {
+      "item_id": "i_f603846ce76e",
+      "case_id": "case_gdpr_withdrawal_credentials_60d",
+      "alias": "Case 12",
+      "category": "erasure_vs_retention",
+      "data_category": "credentials",
+      "provision_a": "DPDP Act 2023, s. 12(1)",
+      "provision_b": "DPDP Rules 2025, r. 8(3)",
+      "annotator_a": "COMPATIBLE",
+      "annotator_b": "UNSURE",
+      "note_b": "synthetic flip for the pipeline check"
+    }
+  ],
+  "cases_excluded": [
+    "case_gdpr_withdrawal_credentials_60d"
+  ]
+}

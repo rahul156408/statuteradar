@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>StatuteRadar — blind annotation</title>
+<style>
+  :root {
+    --bg: #070b11; --panel: #121a26; --panel-2: #17212f; --line: #23303f;
+    --line-2: #2e3d4f; --text: #e8eef6; --muted: #8fa0b3; --muted-2: #6b7d90;
+    --accent: #5eead4; --violet: #a78bfa; --conflict: #fb7185;
+    --compatible: #5eead4; --independent: #a78bfa; --warn: #fbbf24;
+    --radius: 14px; --radius-sm: 9px;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(94, 234, 212, 0.10), transparent 60%),
+      radial-gradient(900px 420px at 92% 0%, rgba(167, 139, 250, 0.10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap;
+    gap: 12px 18px; align-items: center; padding: 13px 26px;
+    background: rgba(7, 11, 17, 0.86); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  header h1 em { font-style: normal; color: var(--accent); }
+  header .sub { margin: 1px 0 0; font-size: 12px; color: var(--muted-2); }
+  .grow { flex: 1 1 auto; }
+  input[type="text"], textarea {
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+    padding: 7px 10px; outline: none;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+  button {
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+    padding: 7px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--line-2); background: #1c2836; }
+  button.primary { background: #0f3d3a; border-color: #1f4b52; color: #d7fff8; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 26px 80px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: -0.01em; }
+  .card p { margin: 0 0 10px; color: var(--muted); }
+  .card p:last-child { margin-bottom: 0; }
+  .legend { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .legend div { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .legend b { display: block; font-size: 13px; letter-spacing: 0.04em; }
+  .legend small { color: var(--muted-2); }
+  .legend .c b { color: var(--conflict); }
+  .legend .ok b { color: var(--compatible); }
+  .legend .i b { color: var(--independent); }
+  .legend .u b { color: var(--warn); }
+  .progress { height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+  .case { scroll-margin-top: 84px; }
+  .case-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+  .case-head h2 { margin: 0; font-size: 16px; }
+  .case-head .org { color: var(--muted); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .chip {
+    font-size: 12px; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip.key { color: #d7fff8; border-color: #1f4b52; background: #0f3d3a; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 0; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted-2); font-weight: 500; font-size: 12px; letter-spacing: 0.03em; }
+  td { color: var(--muted); font-variant-numeric: tabular-nums; }
+  details {
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 8px 12px; margin-top: 8px; background: var(--panel-2);
+  }
+  details summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+  details p { margin: 8px 0 0; color: #c8d4e2; font-size: 13px; }
+  .item {
+    border: 1px solid var(--line); border-left: 3px solid var(--line-2);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 12px;
+  }
+  .item.done-conflict { border-left-color: var(--conflict); }
+  .item.done-compatible { border-left-color: var(--compatible); }
+  .item.done-independent { border-left-color: var(--independent); }
+  .item.done-unsure { border-left-color: var(--warn); }
+  .item .axis { font-size: 13px; color: var(--text); }
+  .item .axis .vs { color: var(--muted-2); padding: 0 6px; }
+  .item .q { font-size: 13px; color: var(--muted); margin: 6px 0 9px; }
+  .item .q b { color: var(--text); font-weight: 600; }
+  .verdicts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .verdicts button { font-size: 12px; letter-spacing: 0.04em; padding: 6px 11px; }
+  .verdicts button[aria-pressed="true"].c { background: #2c1220; border-color: var(--conflict); color: #ffd9df; }
+  .verdicts button[aria-pressed="true"].ok { background: #0d2b28; border-color: var(--compatible); color: #d7fff8; }
+  .verdicts button[aria-pressed="true"].i { background: #1d1738; border-color: var(--independent); color: #e4dbff; }
+  .verdicts button[aria-pressed="true"].u { background: #241c0b; border-color: var(--warn); color: #f8d38b; }
+  .case-note { width: 100%; min-height: 46px; margin-top: 10px; resize: vertical; font-size: 13px; }
+  .note-label { display: block; font-size: 12px; color: var(--muted-2); margin-top: 10px; }
+  .warnbox {
+    border: 1px solid #4a3a16; background: #241c0b; color: #f8d38b;
+    border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px;
+  }
+  footer { color: var(--muted-2); font-size: 12px; text-align: center; padding: 0 26px 40px; }
+  @media print {
+    header, .verdicts, .case-note, .note-label, footer button { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card, .item, details { background: #fff; border-color: #bbb; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StatuteRadar — <em>blind annotation</em></h1>
+    <p class="sub">Label the verdict for each cell. Nothing on this page shows the engine's answer.</p>
+  </div>
+  <div class="grow"></div>
+  <label class="chip">Your name <input id="who" type="text" placeholder="annotator_b" style="margin-left:6px;padding:3px 8px"></label>
+  <span class="chip" id="count">0 / 0 cells</span>
+  <button class="primary" id="download">Download label file</button>
+  <button id="reset" title="Clear this browser's saved answers">Reset</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>What you are judging</h2>
+    <p>Each case is a synthetic organisation's data practice. For every cell you are shown two provisions
+      from two different instruments, and one question. Give the verdict the text supports, using only the
+      profile facts and the quoted provisions.</p>
+    <div class="legend">
+      <div class="c"><b>CONFLICT</b><small>No retention period, age or practice satisfies both instruments.</small></div>
+      <div class="ok"><b>COMPATIBLE</b><small>Some period or practice satisfies both; the stricter rule wins.</small></div>
+      <div class="i"><b>INDEPENDENT</b><small>The two provisions do not interact at all.</small></div>
+      <div class="u"><b>UNSURE</b><small>You cannot decide from the text shown. Excluded from agreement, counted separately.</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How to decide</h2>
+    <p><b>1. Applicability.</b> GDPR binds an EU/EEA establishment or EU/EEA users; the DPDP Act and Rules bind
+      an <span style="font-family:var(--mono)">IN</span> establishment or users; the CCPA binds a
+      <span style="font-family:var(--mono)">US</span> establishment or users. If fewer than two laws bind the
+      profile, there is nothing to compare.</p>
+    <p><b>2. Shared axis.</b> Erasure and retention are both about days; consent ages are both about years.
+      Provisions measuring different things do not interact.</p>
+    <p><b>3. Horizon.</b> The necessity horizon is the retention the profile declares for that data category,
+      shown on each cell. Undeclared means no horizon - not zero days.</p>
+    <p><b>4. Intersect.</b> Horizon below a floor leaves no period that satisfies both. Horizon at or above the
+      floor satisfies both, with the margin as the difference. An erasure exception that yields to "any law for
+      the time being in force" absorbs the floor; one limited to "Union or Member State law" does not reach
+      Indian law, and one that names no class of law does not absorb it either.</p>
+    <p><b>5. Note the numbers.</b> If you use the note box, put the days in it - "180 against 365" is checkable,
+      "incompatible" is not.</p>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Progress</h2>
+      <span class="chip" id="count2">0 / 0 cells</span>
+    </div>
+    <div class="progress" style="margin-top:10px"><i id="bar"></i></div>
+    <p style="margin-top:10px;font-size:13px">Answers save in this browser as you click. When every cell has a
+      verdict, download the label file and send it back. A partly labelled file is still downloadable, and the
+      coordinator will see which cells are missing.</p>
+  </section>
+
+  <div id="cases"></div>
+</main>
+
+<footer>StatuteRadar · decision support only, not legal advice · worksheet generated from
+  <span style="font-family:var(--mono)">data/annotation/sheet.jsonl</span></footer>
+
+<script type="application/json" id="sheet">[{"alias": "Case 01", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "contact", "purposes": ["support_ticket_handling"], "includes_children": false}, {"category": "identity", "purposes": ["account_creation"], "includes_children": false}], "storage": [{"category": "contact", "country": "IN", "system": "support_desk"}], "retention": [{"category": "contact", "days": 180, "reason": "support_ticket_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_76e552fe0b66", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 180, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 180 days."}, {"item_id": "i_be1b695d0573", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 180, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 180 days."}]}, {"alias": "Case 02", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "contact", "purposes": ["support_ticket_handling"], "includes_children": false}], "storage": [{"category": "contact", "country": "IN", "system": "support_desk"}], "retention": [{"category": "contact", "days": 364, "reason": "support_ticket_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_4657bd3e51ed", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 364, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 364 days."}, {"item_id": "i_e51b7967ca07", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 364, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 364 days."}]}, {"alias": "Case 03", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "US"]}, "user_countries": ["IN", "US"], "processing": [{"category": "location", "purposes": ["store_locator"], "includes_children": false}], "storage": [{"category": "location", "country": "IN", "system": "geo_index"}], "retention": [{"category": "location", "days": 150, "reason": "store_search_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"CCPA s. 1798.105(a)": {"law": "CCPA", "citation": "CCPA s. 1798.105(a)", "text": "A consumer shall have the right to request that a business delete any personal information about the consumer which the business has collected from the consumer."}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_87ad45ae397b", "category": "erasure_vs_retention", "data_category": "location", "horizon_days": 150, "law_a": "CCPA", "provision_a": "CCPA s. 1798.105(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares location data retained for 150 days."}, {"item_id": "i_72275c2a51ff", "category": "erasure_vs_retention", "data_category": "location", "horizon_days": 150, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares location data retained for 150 days."}]}, {"alias": "Case 04", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "US"]}, "user_countries": ["IN", "US"], "processing": [{"category": "contact", "purposes": ["support_ticket_handling"], "includes_children": false}], "storage": [{"category": "contact", "country": "IN", "system": "support_desk"}], "retention": [{"category": "contact", "days": 90, "reason": "support_ticket_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"CCPA s. 1798.105(a)": {"law": "CCPA", "citation": "CCPA s. 1798.105(a)", "text": "A consumer shall have the right to request that a business delete any personal information about the consumer which the business has collected from the consumer."}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_ffd4e4b598a3", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 90, "law_a": "CCPA", "provision_a": "CCPA s. 1798.105(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 90 days."}, {"item_id": "i_f8baa7aa3b81", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 90, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 90 days."}]}, {"alias": "Case 05", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "US"]}, "user_countries": ["IN", "US"], "processing": [{"category": "children_data", "purposes": ["paediatric_teleconsultation"], "includes_children": true}], "storage": [{"category": "children_data", "country": "IN", "system": "paediatric_ehr"}], "retention": [{"category": "children_data", "days": 365, "reason": "paediatric_records_policy"}], "transfers": [], "children": {"processes_children_data": true, "youngest_subject_age": 13, "age_assurance": "self_declared", "parental_consent": "none"}}, "provisions": {"DPDP Rules 2025, r. 10(1)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 10(1)", "text": "A Data Fiduciary shall adopt appropriate technical and organisational measures to ensure that verifiable consent of the parent is obtained before the processing of any personal data of a child and shall observe due diligence, for checking that the individual identifying herself as the parent is an adult who is identifiable if required in connection with compliance with any law for the time being in force in India, by reference to—"}, "CCPA s. 1798.120(c)": {"law": "CCPA", "citation": "CCPA s. 1798.120(c)", "text": "Notwithstanding subdivision (a), a business shall not sell or share the personal information of consumers if the business has actual knowledge that the consumer is less than 16 years of age, unless the consumer, in the case of consumers at least 13 years of age and less than 16 years of age, or the consumer's parent or guardian, in the case of consumers who are less than 13 years of age, has affirmatively authorized the sale or sharing of the consumer's personal information. A business that willfully disregards the consumer's age shall be deemed to have had actual knowledge of the consumer's age."}, "CCPA s. 1798.105(a)": {"law": "CCPA", "citation": "CCPA s. 1798.105(a)", "text": "A consumer shall have the right to request that a business delete any personal information about the consumer which the business has collected from the consumer."}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_b7369f4601fb", "category": "children_consent", "data_category": "children_data", "horizon_days": 365, "law_a": "DPDP_RULES", "provision_a": "DPDP Rules 2025, r. 10(1)", "law_b": "CCPA", "provision_b": "CCPA s. 1798.120(c)", "question": "Both provisions state the age at which a child can consent to online processing. Do they conflict, or does the stricter rule satisfy both?"}, {"item_id": "i_699cd13b2641", "category": "erasure_vs_retention", "data_category": "children_data", "horizon_days": 365, "law_a": "CCPA", "provision_a": "CCPA s. 1798.105(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares children data data retained for 365 days."}, {"item_id": "i_ec07ddc7a9e3", "category": "erasure_vs_retention", "data_category": "children_data", "horizon_days": 365, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares children data data retained for 365 days."}]}, {"alias": "Case 06", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IE", "US"]}, "user_countries": ["DE", "US"], "processing": [{"category": "children_data", "purposes": ["paediatric_teleconsultation"], "includes_children": true}], "storage": [{"category": "children_data", "country": "IE", "system": "paediatric_ehr"}], "retention": [{"category": "children_data", "days": 2555, "reason": "paediatric_records_policy"}], "transfers": [], "children": {"processes_children_data": true, "youngest_subject_age": 12, "age_assurance": "self_declared", "parental_consent": "none"}}, "provisions": {"GDPR Art. 8(1)": {"law": "GDPR", "citation": "GDPR Art. 8(1)", "text": "Where point (a) of Article 6(1) applies, in relation to the offer of information society services directly to a child, the processing of the personal data of a child shall be lawful where the child is at least 16 years old. Where the child is below the age of 16 years, such processing shall be lawful only if and to the extent that consent is given or authorised by the holder of parental responsibility over the child. Member States may provide by law for a lower age for those purposes provided that such lower age is not below 13 years."}, "CCPA s. 1798.120(c)": {"law": "CCPA", "citation": "CCPA s. 1798.120(c)", "text": "Notwithstanding subdivision (a), a business shall not sell or share the personal information of consumers if the business has actual knowledge that the consumer is less than 16 years of age, unless the consumer, in the case of consumers at least 13 years of age and less than 16 years of age, or the consumer's parent or guardian, in the case of consumers who are less than 13 years of age, has affirmatively authorized the sale or sharing of the consumer's personal information. A business that willfully disregards the consumer's age shall be deemed to have had actual knowledge of the consumer's age."}}, "items": [{"item_id": "i_79509b036cca", "category": "children_consent", "data_category": "children_data", "horizon_days": 2555, "law_a": "GDPR", "provision_a": "GDPR Art. 8(1)", "law_b": "CCPA", "provision_b": "CCPA s. 1798.120(c)", "question": "Both provisions state the age at which a child can consent to online processing. Do they conflict, or does the stricter rule satisfy both?"}]}, {"alias": "Case 08", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "financial", "purposes": ["payment_processing"], "includes_children": false}], "storage": [{"category": "financial", "country": "IN", "system": "billing"}], "retention": [{"category": "financial", "days": 30, "reason": "tokenised_payments_only"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_4eaad829fb34", "category": "erasure_vs_retention", "data_category": "financial", "horizon_days": 30, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares financial data retained for 30 days."}, {"item_id": "i_9c9d0e33dda2", "category": "erasure_vs_retention", "data_category": "financial", "horizon_days": 30, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares financial data retained for 30 days."}]}, {"alias": "Case 09", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "identity", "purposes": ["account_creation"], "includes_children": false}], "storage": [{"category": "identity", "country": "IN", "system": "identity_store"}], "retention": [{"category": "identity", "days": 150, "reason": "account_closure_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_3e7a1f5454e9", "category": "erasure_vs_retention", "data_category": "identity", "horizon_days": 150, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares identity data retained for 150 days."}, {"item_id": "i_17be2bcb4332", "category": "erasure_vs_retention", "data_category": "identity", "horizon_days": 150, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares identity data retained for 150 days."}]}, {"alias": "Case 10", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "traffic_data", "purposes": ["security_monitoring"], "includes_children": false}], "storage": [{"category": "traffic_data", "country": "IN", "system": "edge_logs"}], "retention": [{"category": "traffic_data", "days": 200, "reason": "log_rotation_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 6(1)(e)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 6(1)(e)", "text": "for enabling the detection of unauthorised access, its investigation, remediation to prevent recurrence and continued processing in the event of such a compromise, retain such logs and personal data for a period of one year, unless compliance with any law for the time being in force requires otherwise;"}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_315b507ea4f7", "category": "erasure_vs_retention", "data_category": "traffic_data", "horizon_days": 200, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 6(1)(e)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares traffic data data retained for 200 days."}, {"item_id": "i_57cbd0771bcc", "category": "erasure_vs_retention", "data_category": "traffic_data", "horizon_days": 200, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 6(1)(e)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares traffic data data retained for 200 days."}]}, {"alias": "Case 11", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "biometric", "purposes": ["identity_verification"], "includes_children": false}], "storage": [{"category": "biometric", "country": "IN", "system": "face_match"}], "retention": [{"category": "biometric", "days": 90, "reason": "template_purge_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(d)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(d)", "text": "the personal data have been unlawfully processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_d7482db8f25f", "category": "erasure_vs_retention", "data_category": "biometric", "horizon_days": 90, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(d)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares biometric data retained for 90 days."}, {"item_id": "i_7b175ee020de", "category": "erasure_vs_retention", "data_category": "biometric", "horizon_days": 90, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares biometric data retained for 90 days."}]}, {"alias": "Case 12", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "credentials", "purposes": ["session_management"], "includes_children": false}], "storage": [{"category": "credentials", "country": "IN", "system": "auth_service"}], "retention": [{"category": "credentials", "days": 60, "reason": "credential_rotation_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(b)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(b)", "text": "the data subject withdraws consent on which the processing is based according to point (a) of Article 6(1), or point (a) of Article 9(2), and where there is no other legal ground for the processing;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_70bec57e4e54", "category": "erasure_vs_retention", "data_category": "credentials", "horizon_days": 60, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(b)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares credentials data retained for 60 days."}, {"item_id": "i_f603846ce76e", "category": "erasure_vs_retention", "data_category": "credentials", "horizon_days": 60, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares credentials data retained for 60 days."}]}, {"alias": "Case 13", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "health", "purposes": ["teleconsultation"], "includes_children": false}], "storage": [{"category": "health", "country": "IN", "system": "primary_ehr"}], "retention": [{"category": "health", "days": 2555, "reason": "clinical_records_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_87b1085ceb6d", "category": "erasure_vs_retention", "data_category": "health", "horizon_days": 2555, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares health data retained for 2555 days."}, {"item_id": "i_b1a0e88494bb", "category": "erasure_vs_retention", "data_category": "health", "horizon_days": 2555, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares health data retained for 2555 days."}]}, {"alias": "Case 14", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN"]}, "user_countries": ["IN"], "processing": [{"category": "health", "purposes": ["teleconsultation"], "includes_children": false}], "storage": [{"category": "health", "country": "IN", "system": "primary_ehr"}], "retention": [{"category": "health", "days": 180, "reason": "pilot_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"DPDP Act 2023, s. 8(7)(a)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 8(7)(a)", "text": "erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier; and"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}}, "items": [{"item_id": "i_1b6904a4b391", "category": "erasure_vs_retention", "data_category": "health", "horizon_days": 180, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 8(7)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares health data retained for 180 days."}]}, {"alias": "Case 15", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "health", "purposes": ["teleconsultation"], "includes_children": false}, {"category": "contact", "purposes": ["support_ticket_handling"], "includes_children": false}], "storage": [{"category": "health", "country": "IN", "system": "primary_ehr"}, {"category": "contact", "country": "IN", "system": "support_desk"}], "retention": [{"category": "health", "days": 2555, "reason": "clinical_records_policy"}, {"category": "contact", "days": 180, "reason": "support_ticket_policy"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}}, "items": [{"item_id": "i_aba7c30cd731", "category": "erasure_vs_retention", "data_category": "health", "horizon_days": 2555, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares health data retained for 2555 days."}, {"item_id": "i_04a42977e011", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 180, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 180 days."}, {"item_id": "i_bedf11928550", "category": "erasure_vs_retention", "data_category": "health", "horizon_days": 2555, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares health data retained for 2555 days."}, {"item_id": "i_2c363f195d48", "category": "erasure_vs_retention", "data_category": "contact", "horizon_days": 180, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares contact data retained for 180 days."}]}, {"alias": "Case 16", "profile": {"organisation": {"name": "Aarogya Health Technologies Pvt Ltd", "sector": "digital_health", "employee_band": "51-250", "establishment_countries": ["IN", "IE"]}, "user_countries": ["IN", "DE"], "processing": [{"category": "traffic_data", "purposes": ["security_monitoring"], "includes_children": false}], "storage": [{"category": "traffic_data", "country": "IE", "system": "edge_logs"}], "retention": [{"category": "traffic_data", "days": 365, "reason": "security_logs"}], "transfers": [], "children": {"processes_children_data": false, "youngest_subject_age": null, "age_assurance": "none", "parental_consent": "none"}}, "provisions": {"GDPR Art. 17(1)(a)": {"law": "GDPR", "citation": "GDPR Art. 17(1)(a)", "text": "the personal data are no longer necessary in relation to the purposes for which they were collected or otherwise processed;"}, "DPDP Rules 2025, r. 8(3)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 8(3)", "text": "Without prejudice to sub-rules (1) and (2), a Data Fiduciary shall retain, in respect of any processing of personal data undertaken by it or on its behalf by a Data Processor, such personal data, associated traffic data and other logs of the processing for a minimum period of one year from the date of such processing, for the purposes as specified in the Seventh Schedule, after which the Data Fiduciary shall cause such personal data and logs to be erased, unless further retention is required for compliance with any other law for the time being in force or notified by the Government. Illustration. Case 1: X, a Data Principal purchases an e-book on an e-book platform Y."}, "DPDP Act 2023, s. 12(1)": {"law": "DPDP_ACT", "citation": "DPDP Act 2023, s. 12(1)", "text": "A Data Principal shall have the right to correction, completion, updating and erasure of her personal data for the processing of which she has previously given consent, including consent as referred to in clause (a) of section 7, in accordance with any requirement or procedure under any law for the time being in force."}, "DPDP Rules 2025, r. 6(1)(e)": {"law": "DPDP_RULES", "citation": "DPDP Rules 2025, r. 6(1)(e)", "text": "for enabling the detection of unauthorised access, its investigation, remediation to prevent recurrence and continued processing in the event of such a compromise, retain such logs and personal data for a period of one year, unless compliance with any law for the time being in force requires otherwise;"}}, "items": [{"item_id": "i_665548277695", "category": "erasure_vs_retention", "data_category": "traffic_data", "horizon_days": 365, "law_a": "GDPR", "provision_a": "GDPR Art. 17(1)(a)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 8(3)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares traffic data data retained for 365 days."}, {"item_id": "i_25c70950d814", "category": "erasure_vs_retention", "data_category": "traffic_data", "horizon_days": 365, "law_a": "DPDP_ACT", "provision_a": "DPDP Act 2023, s. 12(1)", "law_b": "DPDP_RULES", "provision_b": "DPDP Rules 2025, r. 6(1)(e)", "question": "The first provision is a duty to erase on request or necessity; the second is a minimum retention period. Is there a retention period that satisfies both instruments, or not? The profile declares traffic data data retained for 365 days."}]}]</script>
+<script>
+(function () {
+  var SHEET = JSON.parse(document.getElementById("sheet").textContent);
+  var KEY = "statuteradar.annotation.v1";
+  var VERDICTS = [
+    ["CONFLICT", "c"], ["COMPATIBLE", "ok"], ["INDEPENDENT", "i"], ["UNSURE", "u"]
+  ];
+  var state = load();
+  var total = 0;
+  SHEET.forEach(function (c) { total += c.items.length; });
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { return JSON.parse(raw); }
+    } catch (e) {}
+    return { annotator: "", labels: {}, notes: {} };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function esc(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+  function chip(text, key) { return el("span", key ? "chip key" : "chip", text); }
+
+  function renderProfile(card, profile) {
+    var org = profile.organisation;
+    var chips = el("div", "chips");
+    chips.appendChild(chip(org.sector));
+    chips.appendChild(chip(org.employee_band + " employees"));
+    chips.appendChild(chip("established in " + org.establishment_countries.join(", ")));
+    chips.appendChild(chip("users in " + profile.user_countries.join(", ")));
+    if (profile.children.processes_children_data) {
+      chips.appendChild(chip("processes children's data", true));
+    }
+    card.appendChild(chips);
+
+    if (profile.retention.length) {
+      var rows = el("table");
+      rows.innerHTML = "<thead><tr><th>Declared retention</th><th>Days</th><th>Reason</th></tr></thead>";
+      var body = el("tbody");
+      profile.retention.forEach(function (r) {
+        var tr = el("tr");
+        tr.appendChild(el("td", null, r.category.replace(/_/g, " ")));
+        tr.appendChild(el("td", null, r.days));
+        tr.appendChild(el("td", null, r.reason || "—"));
+        body.appendChild(tr);
+      });
+      rows.appendChild(body);
+      card.appendChild(rows);
+    }
+    if (profile.children.processes_children_data) {
+      var kids = profile.children;
+      card.appendChild(el("p", null,
+        "Children: youngest subject " + (kids.youngest_subject_age === null ? "not stated" : kids.youngest_subject_age) +
+        ", age assurance " + kids.age_assurance + ", parental consent " + kids.parental_consent + "."));
+    }
+  }
+
+  function renderCase(index, sheetCase) {
+    var card = el("section", "card case");
+    card.id = "alias-" + sheetCase.alias.replace(/\s+/g, "-");
+    var head = el("div", "case-head");
+    head.appendChild(el("h2", null, sheetCase.alias));
+    head.appendChild(el("span", "org", sheetCase.profile.organisation.name));
+    card.appendChild(head);
+    renderProfile(card, sheetCase.profile);
+
+    var seen = {};
+    sheetCase.items.forEach(function (item) {
+      [item.provision_a, item.provision_b].forEach(function (citation) {
+        if (seen[citation] || !sheetCase.provisions[citation]) { return; }
+        seen[citation] = true;
+        var prov = sheetCase.provisions[citation];
+        var details = el("details");
+        details.appendChild(el("summary", null, citation));
+        details.appendChild(el("p", null, prov.text));
+        card.appendChild(details);
+      });
+    });
+
+    sheetCase.items.forEach(function (item) {
+      var row = el("div", "item");
+      row.dataset.item = item.item_id;
+      var axis = el("div", "axis");
+      axis.appendChild(el("span", null, item.provision_a));
+      axis.appendChild(el("span", "vs", "vs"));
+      axis.appendChild(el("span", null, item.provision_b));
+      row.appendChild(axis);
+      var q = el("div", "q");
+      q.appendChild(el("span", null, item.question + " "));
+      if (item.data_category && item.horizon_days !== null && item.horizon_days !== undefined) {
+        q.appendChild(el("b", null,
+          "Cell: " + item.data_category.replace(/_/g, " ") + " data, " + item.horizon_days + " days."));
+      }
+      row.appendChild(q);
+
+      var group = el("div", "verdicts");
+      VERDICTS.forEach(function (pair) {
+        var button = el("button", pair[1], pair[0]);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(state.labels[item.item_id] === pair[0]));
+        button.addEventListener("click", function () {
+          if (state.labels[item.item_id] === pair[0]) { delete state.labels[item.item_id]; }
+          else { state.labels[item.item_id] = pair[0]; }
+          save();
+          paint(row, item.item_id);
+          progress();
+        });
+        group.appendChild(button);
+      });
+      row.appendChild(group);
+      card.appendChild(row);
+    });
+
+    var note = el("textarea", "case-note");
+    note.placeholder = "Optional: why, with the numbers in it. Adjudication reads this.";
+    note.value = state.notes[sheetCase.alias] || "";
+    note.addEventListener("input", function () {
+      state.notes[sheetCase.alias] = note.value;
+      save();
+    });
+    card.appendChild(el("label", "note-label", "Note for " + sheetCase.alias));
+    card.appendChild(note);
+    return card;
+  }
+
+  function paint(row, itemId) {
+    row.className = "item";
+    var label = state.labels[itemId];
+    if (label) { row.classList.add("done-" + label.toLowerCase()); }
+    Array.prototype.forEach.call(row.querySelectorAll("button"), function (button) {
+      button.setAttribute("aria-pressed", String(button.textContent === label));
+    });
+  }
+
+  function progress() {
+    var done = Object.keys(state.labels).length;
+    var text = done + " / " + total + " cells";
+    document.getElementById("count").textContent = text;
+    document.getElementById("count2").textContent = text;
+    document.getElementById("bar").style.width = (total ? (100 * done / total) : 0) + "%";
+  }
+
+  function download() {
+    var name = (document.getElementById("who").value || state.annotator || "").trim();
+    if (!name) {
+      alert("Put your name in the box first - the label file has to say who labelled it.");
+      document.getElementById("who").focus();
+      return;
+    }
+    state.annotator = name;
+    save();
+    var missing = total - Object.keys(state.labels).length;
+    if (missing && !confirm(missing + " cell(s) still have no verdict. Download anyway?")) { return; }
+    var lines = [];
+    SHEET.forEach(function (sheetCase) {
+      sheetCase.items.forEach(function (item) {
+        var label = state.labels[item.item_id];
+        if (!label) { return; }
+        lines.push(JSON.stringify({
+          annotator: name,
+          item_id: item.item_id,
+          alias: sheetCase.alias,
+          label: label,
+          notes: state.notes[sheetCase.alias] || ""
+        }));
+      });
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "application/x-ndjson" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "labels_" + name.replace(/[^A-Za-z0-9_-]+/g, "_") + ".jsonl";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
+  }
+
+  var host = document.getElementById("cases");
+  SHEET.forEach(function (sheetCase, index) { host.appendChild(renderCase(index, sheetCase)); });
+  var who = document.getElementById("who");
+  who.value = state.annotator || "";
+  who.addEventListener("input", function () { state.annotator = who.value; save(); });
+  document.getElementById("download").addEventListener("click", download);
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("Clear every answer saved in this browser? The downloaded file is not affected.")) { return; }
+    state = { annotator: "", labels: {}, notes: {} };
+    save();
+    document.querySelectorAll(".item").forEach(function (row) { paint(row, row.dataset.item); });
+    document.querySelectorAll(".case-note").forEach(function (node) { node.value = ""; });
+    progress();
+  });
+  progress();
+})();
+</script>
+</body>
+</html>
