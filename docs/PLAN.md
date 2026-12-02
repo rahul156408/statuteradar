@@ -1060,3 +1060,21 @@ Genuinely blocked, not skipped: a real kappa needs a second human to label
 `data/annotation/sheet.html`; ECE needs a calibrated confidence and more findings
 than 31; and a full-corpus v1.1 extraction is ~43 h of CPU for coverage the
 prototype does not use. Those stay *planned* and are stated as such in the README.
+
+### Closing pass, later the same day
+
+Three things were finishable without inventing a measurement, and are now done:
+
+6. **The 43-hour run has a safe driver.** `scripts/run_full_extraction.py` wraps the
+   same `extract_one` call with a pid+heartbeat lock (the Phase 3 double-count), a
+   resume, per-chunk flush, and a validation pass over schema, grounding, citation
+   and field coverage. It writes to `var/`, never to the committed corpus, and
+   merges only through `merge_predicates.py`. Four unit tests cover the planning,
+   validation and lock logic without needing Ollama.
+7. **`docs/RUNBOOK.md` says which step is which.** Every open item now has either a
+   copy-paste command or a written reason it cannot be computed: the long run, the
+   second annotator, the field-level gold set, the PDF rebuild, the reranker, ECE.
+8. **Phase 9's missing skeleton exists and compiles.** `docs/report/main.tex`
+   carries the committed numbers with the artefact each came from, and
+   `docs/report/main.pdf` is built by `pdflatex` + `bibtex` from `references.bib`.
+   It is a skeleton: the author block is a TODO and the demo video is still absent.

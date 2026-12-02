@@ -1,0 +1,336 @@
+% StatuteRadar - written-report skeleton.
+%
+% Every number below is copied from a committed artefact under docs/results/
+% (the file is named next to the table). Nothing here is estimated: where a
+% measurement does not exist the table says n/a and the reason is in the text.
+%
+% Build (from this directory):
+%   pdflatex -interaction=nonstopmode main.tex
+%   bibtex main
+%   pdflatex -interaction=nonstopmode main.tex
+%   pdflatex -interaction=nonstopmode main.tex
+%
+% TODO markers are the places a final submission normally adds prose: the
+% author line, the institution, and any course-specific front matter.
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\graphicspath{{../results/}}
+
+\title{StatuteRadar: detecting cross-jurisdictional regulatory conflicts \\
+       with a neuro-symbolic pipeline over three data-protection statutes}
+\author{Author Name \\ \small Department of Computer Science and Engineering \\
+        \small TODO: institution, course code, supervisor}
+\date{2026-12-02 \quad version 1.0.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Firms that process the personal data of Europeans, Indians and Californians must
+satisfy three statutes that are individually readable but jointly arithmetic:
+one law may require erasure on request while another requires retention for a
+minimum period. This report describes StatuteRadar, a prototype that turns the
+statutory text into structured predicates once, offline, and then answers
+questions about a declared data flow with a deterministic constraint engine. The
+claim under test is narrow: on a labelled set of 17 synthetic profiles, with
+predicate extraction held fixed, the symbolic layer reaches F1 100.0\% over 31
+labelled findings, against 24.1\% for the same language model asked to judge the
+same pairs and 75.9\% for embedding similarity alone. Every finding carries both
+citations, both verbatim quotes and the arithmetic step that produced it. The
+prototype is decision support, not legal advice, and this report states the
+measurements it does not have as plainly as the ones it does.
+\end{abstract}
+
+\section{Introduction}
+
+Three data-protection regimes now bind the same organisation at once: the GDPR in
+the European Union \citep{gdpr2016}, the Digital Personal Data Protection Act 2023
+with its 2025 Rules in India \citep{dpdpact2023,dpdprules2025}, and the CCPA/CPRA
+in California \citep{ccpa}. Each is written to be read by a human. None is written
+to be compared with the others, and the comparison is where a compliance team
+loses time: the question is rarely ``what does Article 17 say'' but ``can a record
+kept for 180 days satisfy both Article 17 and rule 8(3)''.
+
+That question is arithmetic on an interval, and it is exactly the kind of question
+a small language model answers fluently and wrongly. This project therefore splits
+the work in two. A model reads each provision once, offline, and emits a
+structured predicate with a grounded evidence quote. A deterministic engine then
+places two predicates on a shared numeric axis and decides whether the intervals
+intersect. The model never decides a conflict.
+
+The contributions are:
+\begin{enumerate}
+  \item a corpus of 2{,}163 citation-addressable chunks from four instruments,
+        with every citation re-verifiable against the source text;
+  \item a predicate layer over that corpus in which every evidence quote is
+        checked as an exact substring of the chunk it cites (1{,}957 predicates,
+        0 ungrounded);
+  \item a two-rule constraint engine with proof traces, and a three-label output
+        contract (CONFLICT / COMPATIBLE / INDEPENDENT) that the engine can
+        actually justify;
+  \item a measured comparison against an LLM-only baseline and a retrieval-only
+        baseline, scored by the same rules on the same candidate pairs.
+\end{enumerate}
+
+The boundary is stated before any result: this is decision support. It reads
+statutes, not contracts; it models two axes, not a legal practice; and every
+finding requires review by a qualified lawyer.
+
+\section{Scope and research questions}
+
+The frozen scope contract is \texttt{docs/SCOPE.md}. It fixes what the prototype
+must do, what it may do, and what it will not do, and the cut order. Three
+consequences shape the evaluation:
+
+\begin{itemize}
+  \item \textbf{Cross-border transfer is not a conflict on this corpus.} The
+        statutes resolve to COMPATIBLE when read as written, so the showcase
+        conflict is erasure versus a retention floor, not transfer.
+  \item \textbf{INDEPENDENT is unreachable.} No rule emits it, so a case that
+        expects ``no interaction'' is recorded as expected silence, not as an
+        accuracy figure.
+  \item \textbf{Staged commencement is modelled as uncertainty.} DPDP Rules 7, 8
+        and 10 commence in 2027; applicability is reported as UNCERTAIN with that
+        reason rather than silently treated as in force.
+\end{itemize}
+
+The research question is therefore: \emph{on this corpus, does placing two
+provisions on a shared numeric axis outperform asking a language model to read
+them, and does the resulting finding remain auditable?}
+
+\section{System}
+
+\subsection{Corpus and ingestion}
+Four instruments are downloaded once, hashed, and parsed into 2{,}163 chunks of at
+most 200 tokens. Each chunk records its law, hierarchy, citation, character span
+and SHA-256; the ingest script refuses to parse a file whose hash no longer
+matches the manifest. Two parsing traps were handled explicitly: the DPDP PDFs
+interleave a Hindi margin column, and the CCPA page had to be saved by hand
+because the portal rejects scripted requests.
+
+\subsection{Retrieval}
+A local Chroma store \citep{chromadb} with the ONNX build of
+\texttt{all-MiniLM-L6-v2} \citep{minilm} provides dense retrieval; BM25 provides
+lexical retrieval; reciprocal-rank fusion combines them. The ablation over 25
+queries frozen before any retrieval code ran is in Table~\ref{tab:retrieval}.
+
+\subsection{Extraction}
+\texttt{qwen2.5:3b} \citep{qwen25} runs locally through Ollama
+\citep{ollama} at temperature 0 and emits one predicate per chunk against a frozen
+schema. Every call is cached on disk by prompt hash, so a resumed run is free. A
+predicate is accepted only if its evidence quote is an exact substring of the
+chunk text after whitespace normalisation; a failure is retried once and then
+counted, never faked.
+
+Two extraction defects are worth recording because both would have shipped
+silently. Schema-constrained decoding emitted only fields listed as required, so
+the first pass dropped every optional field: \texttt{numeric} and
+\texttt{exceptions} were empty corpus-wide, and the anchor retention floor was
+invisible to the engine. The prompt was versioned to v1.1 and every field made
+required (nullable where appropriate). Separately, the first pass labelled a
+retention floor as an erasure duty; the seven provisions the golden set depends on
+are hand-reviewed in \texttt{data/curated} with their justification.
+
+\subsection{Reasoning}
+The engine implements two rules, and only two, because a finding must be
+checkable:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rule & Axis & Verdict \\
+\midrule
+\texttt{erasure\_vs\_retention} & days of retention & empty intersection $\rightarrow$ CONFLICT \\
+\texttt{children\_consent} & minimum age & stricter age dominates $\rightarrow$ COMPATIBLE \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Everything else produces no finding. The necessity horizon of a record is the
+profile's declared retention period for that category; a category with no declared
+retention produces no finding rather than a guess. Findings are de-duplicated to
+one per (floor, category, erasing law), with the lowest-numbered provision cited
+and its siblings recorded, because the first version reported the same axis once
+per Article 17 sub-provision and scored precision 3.6\%.
+
+\section{Evaluation protocol}
+
+The golden set holds 17 synthetic profiles (10 dev, 7 test) and 31 labelled
+findings. The primary measurement holds extraction fixed and varies only the
+reasoning, so that a wrong citation cannot hide inside an aggregate score. Two
+precisions are reported: precision over all findings, and precision restricted to
+axes the cases label, because a finding on an unlabelled axis measures annotation
+coverage rather than reasoning. F1 is computed on the strict number.
+
+Both baselines receive the same candidate pairs and the same provision text as the
+engine and are scored by the same code. B1 is the model asked for one label per
+pair; B2 labels a pair from the cosine similarity of its two provision texts and
+never sees the declared retention. B2's threshold is chosen on the dev half and
+applied unchanged, with an oracle threshold reported beside it so the conclusion
+does not rest on one cutoff.
+
+\section{Results}
+
+\begin{table}[h]
+\centering
+\caption{Engine versus the golden set. Source: \texttt{docs/results/eval.md}.}
+\label{tab:engine}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Split & Cases & Expected & TP & FP & F1 & Exact \\
+\midrule
+all  & 17 & 31 & 31 & 0 & 100.0\% & 17/17 \\
+dev  & 10 & 18 & 18 & 0 & 100.0\% & 10/10 \\
+test & 7  & 13 & 13 & 0 & 100.0\% & 7/7  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Both baselines, same cases and scorer. Sources:
+\texttt{docs/results/baseline.md}, \texttt{docs/results/retrieval.md}.}
+\label{tab:baselines}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+System & Precision & Recall & F1 & Exact \\
+\midrule
+Engine (symbolic)          & 100.0\% & 100.0\% & 100.0\% & 17/17 \\
+B1: \texttt{qwen2.5:3b}    & 25.9\%  & 22.6\%  & 24.1\%  & 4/17  \\
+B2: embedding similarity   & 81.5\%  & 71.0\%  & 75.9\%  & --    \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Retrieval ablation, $N = 25$ queries, $k = 10$. Source:
+\texttt{docs/results/retrieval\_ablation.md}.}
+\label{tab:retrieval}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Mode & hit@10 & recall@10 & MRR@10 & nDCG@10 \\
+\midrule
+dense  & 0.800 & 0.800 & 0.488 & 0.565 \\
+BM25   & 0.960 & 0.960 & 0.751 & 0.799 \\
+hybrid & 0.960 & 0.960 & 0.722 & 0.777 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three results deserve comment.
+
+\textbf{The engine's 100\% is not a claim about the law.} It means the engine
+agrees with 31 written expectations, 15 of which were added by adjudication on
+2026-12-01 with the engine unchanged before and after. The measurement taken
+before that adjudication is archived at
+\texttt{docs/results/eval\_pre\_adjudication\_2026-12-01.md} (F1 68.1\%, 4/17
+exact), so the difference between labelling work and reasoning work is visible.
+
+\textbf{BM25 beat dense retrieval.} Statute text is full of identifiers
+(``r.~8(3)'', ``1798.120(c)'') that a general encoder blurs and a lexical matcher
+matches exactly. Hybrid fusion did not improve on BM25, and with $N = 25$ the
+intervals overlap; no ``hybrid wins'' claim is made.
+
+\textbf{B2 beats B1.} A cosine cutoff outperforms the 3B model asked to judge the
+same pairs. That does not weaken the engine's claim; it sharpens it. A
+similarity score has no interval and no access to the declared retention, so it
+must give the same verdict to every organisation for a given law pair - and the
+golden set expects opposite verdicts for exactly that pair at 180 and 365 days.
+No threshold repairs that: the oracle threshold still leaves a structural floor of
+three errors, and the similarity ranking points the wrong way (AUC 0.24).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{ui_2026-12-01.png}
+\caption{The single review screen: structured profile on the left, report with
+both citations, verbatim quotes and the arithmetic on the right. The image is
+evidence of a past run, not of a running server. Source:
+\texttt{docs/results/ui\_2026-12-01.png}.}
+\label{fig:ui}
+\end{figure}
+
+\section{Threats to validity and limitations}
+
+\begin{table}[h]
+\centering
+\caption{What is measured, and what is not. Every \texttt{n/a} has a reason.}
+\label{tab:limits}
+\begin{tabular}{@{}p{4.6cm}p{2.2cm}p{7.2cm}@{}}
+\toprule
+Item & Status & Reason \\
+\midrule
+Inter-annotator agreement & n/a & single annotator; blind kit and kappa script
+  are committed, no second human has labelled \\
+Field-level extraction F1 & n/a & no field-level gold set exists; the 7 curated
+  rows are fixes, not a sample \\
+Calibration / ECE & n/a & confidence is a minimum of an extraction score and a
+  constant, not a probability; 31 findings is not a calibration set \\
+Cross-encoder rerank & not run & needs torch on an 8\,GB CPU-only machine; the
+  ablation has three modes, and says so \\
+Full-corpus extraction & 1{,}957 of 2{,}163 & the remaining 206 chunks failed
+  grounding or timed out; a driver for the full v1.1 re-run is committed \\
+Demo video & none & script and slides exist; no recording was made \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The golden set is synthetic, small and written by one person. The profiles are
+constructed to exercise the two implemented rules, so the case distribution is not
+a sample of real compliance questions. Retrieval is bypassed in the primary
+measurement: the engine is handed the right predicates. The comparison therefore
+supports a claim about reasoning given the right input, not an end-to-end accuracy
+claim. A user typing a question also depends on retrieval and extraction, whose
+measured behaviour is in Table~\ref{tab:retrieval} and in the extraction counts
+above.
+
+The prototype also cannot say ``independent'' positively, cannot model sectoral
+regulators, and does not read contracts. Those are scope decisions recorded in
+\texttt{docs/SCOPE.md}, not defects discovered late.
+
+\section{Conclusion and future work}
+
+Placing two provisions on a shared numeric axis produces findings that are
+auditable down to a character offset, and on this set it is decisively better than
+asking the same model to read the same sentences. The more interesting result is
+the shape of the failures: the remaining errors are findings on axes nobody
+labelled, not wrong verdicts, which is a statement about annotation coverage and
+therefore about what to do next.
+
+Future work, in the order the evidence supports it: a second annotator for kappa;
+a field-level gold set to replace the `n/a` in Table~\ref{tab:limits}; a full
+v1.1 extraction pass; and, only then, a cross-encoder reranker, whose cost on this
+hardware is the reason it is not already here.
+
+\section*{Reproducibility}
+
+\begin{verbatim}
+cd statuteradar-r
+py -3.12 -m venv .venv && source .venv/Scripts/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest                          # 200+ tests, no model required
+python scripts/run_eval.py                # docs/results/eval.md
+python scripts/run_baseline.py            # docs/results/baseline.md
+python scripts/run_b2.py                  # docs/results/retrieval.md
+python scripts/run_api.py --port 8000     # http://127.0.0.1:8000
+\end{verbatim}
+
+No number in this report is quoted from memory; each table names the file that a
+committed script produced.
+
+\bibliographystyle{plainnat}
+\bibliography{../../references}
+
+\end{document}

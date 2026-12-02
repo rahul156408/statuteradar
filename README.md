@@ -37,7 +37,7 @@ never decides a conflict.**
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
 | 7 | FastAPI + one screen | **done** - `scripts/run_api.py`, `src/statuteradar/api/` |
 | 8 | Evaluation vs B1 (LLM-only) / B2 (retrieval-only) | **both measured** - `docs/results/baseline.md`, `docs/results/retrieval.md` |
-| 9 | Demo script, slides and report outline | **done as documents** - `docs/DEMO_SCRIPT.md`, `docs/SLIDES.md`; no recorded video and no LaTeX skeleton |
+| 9 | Demo script, slides and report skeleton | **done as documents** - `docs/DEMO_SCRIPT.md`, `docs/SLIDES.md`; compiled LaTeX skeleton at `docs/report/main.pdf`; no recorded video |
 | 10 | Accuracy pass: children's consent scored, one verdict per axis | **done** - recall 100.0%, 0 duplicates, 0 blocked expectations |
 | 11 | Annotation pass: DPDP Act s. 12(1) axis adjudicated, UI rebuilt | **done** - 31 labelled findings, 17/17 exact, P/R/F1 100.0% |
 
@@ -59,6 +59,11 @@ Anything not yet measured is marked *planned*.
 | Extraction field-level F1 | - | **n/a** | - | no field-level gold set was written; the 7 curated rows are not a sample |
 | Inter-annotator agreement (Cohen's kappa) | - | **not measured** | `scripts/cohen_kappa.py` | needs a second human; `--demo` output is synthetic and says so |
 | Calibration / ECE | - | **n/a** | - | no calibrated confidence exists |
+
+The remaining open items - the 43 h full-corpus re-extraction, the second annotator,
+and the field-level gold set - each need either a long unattended run or a human,
+so they are not code gaps. `docs/RUNBOOK.md` gives the exact command or the exact
+reason for every one of them.
 
 Read `docs/results/eval.md`, `docs/results/baseline.md` and
 `docs/results/retrieval.md` for the per-case breakdown. The one-line claim the
@@ -110,7 +115,7 @@ python -m black --check .
 python -m pytest
 ```
 
-Expected: `193 passed` and a clean formatting check.
+Expected: `201 passed` and a clean formatting check.
 
 Re-running the B2 baseline also needs the embedding model (274 MB, once):
 
@@ -164,6 +169,9 @@ statuteradar-r/
 │  ├─ DIARY.md              # dated index of what was tried, and what broke
 │  ├─ DEMO_SCRIPT.md        # 6-minute live demo, every number sourced
 │  ├─ SLIDES.md             # 10-slide outline + written-report structure
+│  ├─ ANNOTATION_KIT.md     # blind labelling kit and the kappa procedure
+│  ├─ RUNBOOK.md            # the long run and the human-only steps, with commands
+│  ├─ report/               # LaTeX report skeleton + compiled PDF
 │  └─ results/              # every measured number lands here, with its script
 ├─ scripts/
 ├─ tests/
