@@ -113,12 +113,12 @@ and the structured-form-only privacy guard. Those already exist as schemas.
 
 | Item | Honest status |
 | --- | --- |
-| Cohen's kappa | **not computed** - single annotator in 48h; schema enforces 2 annotators before a value can exist |
+| Cohen's kappa | **not computed** - no second human yet; the blind kit and the script are committed (`docs/ANNOTATION_KIT.md`), and the schema still refuses a value with fewer than 2 annotators |
 | ECE / calibration | **planned** - needs more findings than 48h produces |
 | B1 LLM-only baseline | **measured** - N = 17 cases / 31 labelled findings; current rates in `docs/results/baseline.md` (numbers from this 48-hour plan are superseded, see the Phase 11 log) |
 | B2 retrieval-only baseline | **measured** - same N; current rates, error floor and the fitted-cutoff ceiling are in `docs/results/retrieval.md` |
 | Full-corpus extraction (all 99 articles + 44 sections + 23 rules) | **partial** - only in-scope provisions extracted; pipeline is general |
-| Retrieval ablation | **partial** - dense vs hybrid+N only |
+| Retrieval ablation | **partial** - dense / BM25 / hybrid only; no cross-encoder reranker was run |
 | Calibrated confidence | **uncalibrated** - thresholds are provisional constants in `schemas.py` |
 
 The single most damaging thing you can do at review is quote an accuracy figure you
@@ -1027,5 +1027,33 @@ labeler gives one verdict per law pair, so it cannot answer both the 180-day and
 365-day profile. Its floor is 3 errors, it makes 14, and its similarity ranking points
 the wrong way (AUC 0.239).
 
-Still not measured, and named as such: Cohen's kappa (one annotator), ECE (no
-calibrated confidence), end-to-end accuracy on open questions (retrieval bypassed).
+Still not measured, and named as such: Cohen's kappa (one annotator), ECE (no calibrated confidence), end-to-end accuracy on open questions (retrieval bypassed).
+
+---
+
+## Phase 12 - release audit against the plan (2026-12-02)
+
+A read-only pass over `SCOPE.md` and this plan, checking every MUST/SHOULD item and
+every exit criterion against the repository rather than against memory. Result: the
+four non-negotiable items (M4 engine + traces, M5 CONFLICT, M8 notice, M10 PII guard)
+are present and tested, and the phases the README calls done reproduce their numbers.
+Four things did not match, and are corrected here:
+
+1. **M2 was marked done with a reranker that does not exist.** The ablation table is
+dense / BM25 / hybrid; the Phase 2 log itself says the cross-encoder is *planned*.
+   The README now says `partial` and names the missing mode. No new reranker was
+   added: that would be a new measurement, not a release fix.
+2. **M3's exit criterion is field-level extraction F1, which was never measured.**
+   There is no field-level gold set, so the number cannot be produced by re-running
+   a script. It is listed as `n/a` with that reason; the 7 curated rows are a
+   correctness fix, not a sample.
+3. **No release tag existed** although `__version__` has been `1.0.0` since Phase 11.
+   `v1.0.0` now points at the release commit.
+4. **Two cadence artefacts named by this plan were missing**: `docs/DIARY.md` and
+   `references.bib`. Both now exist; the diary only indexes what the phase logs and
+   `git log` already record.
+
+Genuinely blocked, not skipped: a real kappa needs a second human to label
+`data/annotation/sheet.html`; ECE needs a calibrated confidence and more findings
+than 31; and a full-corpus v1.1 extraction is ~43 h of CPU for coverage the
+prototype does not use. Those stay *planned* and are stated as such in the README.

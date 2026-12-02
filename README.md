@@ -24,14 +24,14 @@ never decides a conflict.**
 | `COMPATIBLE` | The laws differ, but following the stricter rule satisfies both. |
 | `INDEPENDENT` | The laws do not touch the same situation. |
 
-## Status - honest, as of 2026-12-01
+## Status - honest, as of 2026-12-02
 
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Scaffold, schemas, CI | **done** |
 | 1 | Ingestion + chunking (2,163 chunks, 3 jurisdictions) | **done** |
-| 2 | Retrieval (dense + BM25 + RRF + rerank) | **done** - ablation in `docs/PLAN.md` (N = 25) |
-| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 1,957 predicates; full re-run stopped, see Phase 6 log |
+| 2 | Retrieval (dense + BM25 + RRF; cross-encoder rerank **planned**) | **partial** - three modes ablated in `docs/PLAN.md` Phase 2 (N = 25); no reranker was run |
+| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 1,957 predicates; full re-run stopped, see Phase 6 log; field-level extraction F1 **not measured** (no field-level gold set) |
 | 4 | Golden dataset (17 cases) | **done** - single annotator, so no kappa; blind kit + kappa script ready (`docs/ANNOTATION_KIT.md`) |
 | 5 | Applicability filter + constraint engine (2 rules) | **done** |
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
@@ -55,7 +55,9 @@ Anything not yet measured is marked *planned*.
 | LLM-only baseline (B1, `qwen2.5:3b`) | 31 | P 25.9% / R 22.6% / F1 24.1% | `scripts/run_baseline.py` | same pairs, same scorer; 4/17 exact |
 | Retrieval-only baseline (B2, `nomic-embed-text`) | 31 | P 81.5% / R 71.0% / F1 75.9% | `scripts/run_b2.py` | same pairs, same scorer; text-only, never reads the retention |
 | B2 error floor, any text-only labeler | 31 | 3 unavoidable errors | `docs/results/retrieval.md` | one verdict per law pair cannot fit opposite labels |
-| Retrieval ablation (hybrid + rerank) | 25 queries | see `docs/PLAN.md` Phase 2 | `scripts/eval_retrieval.py` | synthetic query set |
+| Retrieval ablation (dense / BM25 / hybrid; **no rerank**) | 25 queries | see `docs/PLAN.md` Phase 2 | `scripts/eval_retrieval.py` | synthetic query set |
+| Extraction field-level F1 | - | **n/a** | - | no field-level gold set was written; the 7 curated rows are not a sample |
+| Inter-annotator agreement (Cohen's kappa) | - | **not measured** | `scripts/cohen_kappa.py` | needs a second human; `--demo` output is synthetic and says so |
 | Calibration / ECE | - | **n/a** | - | no calibrated confidence exists |
 
 Read `docs/results/eval.md`, `docs/results/baseline.md` and
@@ -108,7 +110,7 @@ python -m black --check .
 python -m pytest
 ```
 
-Expected: `171 passed` and a clean formatting check.
+Expected: `193 passed` and a clean formatting check.
 
 Re-running the B2 baseline also needs the embedding model (274 MB, once):
 
@@ -146,7 +148,7 @@ statuteradar-r/
 │  ├─ config.py             # every path and env switch in one place
 │  ├─ io_jsonl.py           # atomic JSONL/JSON IO
 │  ├─ ingest/               # statute -> section -> chunk
-│  ├─ retrieval/            # dense + BM25 + RRF + rerank
+│  ├─ retrieval/            # dense + BM25 + RRF (rerank planned)
 │  ├─ extract/              # LLM predicates + grounding check
 │  ├─ reason/               # applicability filter + constraint engine
 │  └─ eval/                 # golden-set scorer, B1 and B2 baselines
@@ -158,7 +160,8 @@ statuteradar-r/
 │  └─ fixtures/             # schema-shaped examples for tests and mock mode
 ├─ docs/
 │  ├─ SCOPE.md              # MUST / SHOULD / COULD / WON'T
-│  ├─ PLAN.md               # 4-week plan + 48-hour triage
+│  ├─ PLAN.md               # 4-week plan + 48-hour triage + phase logs
+│  ├─ DIARY.md              # dated index of what was tried, and what broke
 │  ├─ DEMO_SCRIPT.md        # 6-minute live demo, every number sourced
 │  ├─ SLIDES.md             # 10-slide outline + written-report structure
 │  └─ results/              # every measured number lands here, with its script
@@ -186,4 +189,5 @@ syntax error. The project is `statuteradar-r`; the import is
 ## Data sources
 
 See [SOURCES.md](SOURCES.md). Raw statute files are never committed; only URL,
-retrieval date and SHA-256 are recorded.
+retrieval date and SHA-256 are recorded. BibTeX entries for the four instruments
+and the local models are in [references.bib](references.bib).
