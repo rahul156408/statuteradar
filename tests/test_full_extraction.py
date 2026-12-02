@@ -17,11 +17,16 @@ from pathlib import Path
 import pytest
 
 from statuteradar.io_jsonl import _stored_fields, read_models
-from statuteradar.retrieval.search import load_chunks
-from statuteradar.schemas import Predicate
+from statuteradar.schemas import Chunk, Predicate
 
 ROOT = Path(__file__).resolve().parents[1]
 PREDICATES = ROOT / "data" / "processed" / "predicates.jsonl"
+CHUNKS = ROOT / "data" / "processed" / "chunks.jsonl"
+
+
+def _chunks() -> list[Chunk]:
+    """Read the corpus without importing retrieval (numpy is not in CI)."""
+    return read_models(CHUNKS, Chunk)
 
 
 def _driver():
@@ -38,7 +43,7 @@ def _driver():
 
 
 def _sample() -> tuple[Predicate, object, dict]:
-    chunks = {chunk.chunk_id: chunk for chunk in load_chunks()}
+    chunks = {chunk.chunk_id: chunk for chunk in _chunks()}
     predicate = next(
         p for p in read_models(PREDICATES, Predicate) if p.chunk_id in chunks
     )
@@ -47,7 +52,7 @@ def _sample() -> tuple[Predicate, object, dict]:
 
 def test_select_todo_skips_rows_already_extracted():
     driver = _driver()
-    chunks = load_chunks()[:5]
+    chunks = _chunks()[:5]
     done = {chunks[0].chunk_id, chunks[2].chunk_id}
     todo = driver.select_todo(chunks, done)
     assert [chunk.chunk_id for chunk in todo] == [
@@ -59,7 +64,7 @@ def test_select_todo_skips_rows_already_extracted():
 
 def test_select_todo_honours_limit():
     driver = _driver()
-    chunks = load_chunks()[:5]
+    chunks = _chunks()[:5]
     assert len(driver.select_todo(chunks, set(), limit=2)) == 2
 
 

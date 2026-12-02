@@ -57,8 +57,11 @@ from statuteradar.extract import PROMPT_VERSION  # noqa: E402
 from statuteradar.extract.extractor import extract_one  # noqa: E402
 from statuteradar.extract.grounding import ground  # noqa: E402
 from statuteradar.io_jsonl import _stored_fields, read_models, write_json  # noqa: E402
-from statuteradar.retrieval.search import load_chunks  # noqa: E402
 from statuteradar.schemas import Predicate  # noqa: E402
+
+# `retrieval.search` is imported inside main() on purpose: it pulls in numpy and
+# chromadb, and this module's planning/validation helpers are tested in CI, which
+# installs parsers and pytest only.
 
 DEFAULT_OUTPUT = VAR_DIR / "predicates_v11_full.jsonl"
 DEFAULT_FAILURES = VAR_DIR / "extraction_failures_v11_full.jsonl"
@@ -259,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ensure_dirs()
+
+    from statuteradar.retrieval.search import load_chunks
 
     chunks = load_chunks()
     chunks_by_id = {chunk.chunk_id: chunk for chunk in chunks}
