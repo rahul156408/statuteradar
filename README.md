@@ -37,7 +37,7 @@ never decides a conflict.**
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
 | 7 | FastAPI + one screen | **done** - `scripts/run_api.py`, `src/statuteradar/api/` |
 | 8 | Evaluation vs B1 (LLM-only) / B2 (retrieval-only) | **both measured** - `docs/results/baseline.md`, `docs/results/retrieval.md` |
-| 9 | Demo, report, slides | **done** - `docs/DEMO_SCRIPT.md`, `docs/SLIDES.md` |
+| 9 | Demo script, slides and report outline | **done as documents** - `docs/DEMO_SCRIPT.md`, `docs/SLIDES.md`; no recorded video and no LaTeX skeleton |
 | 10 | Accuracy pass: children's consent scored, one verdict per axis | **done** - recall 100.0%, 0 duplicates, 0 blocked expectations |
 | 11 | Annotation pass: DPDP Act s. 12(1) axis adjudicated, UI rebuilt | **done** - 31 labelled findings, 17/17 exact, P/R/F1 100.0% |
 

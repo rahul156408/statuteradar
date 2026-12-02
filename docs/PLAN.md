@@ -1052,6 +1052,9 @@ dense / BM25 / hybrid; the Phase 2 log itself says the cross-encoder is *planned
 4. **Two cadence artefacts named by this plan were missing**: `docs/DIARY.md` and
    `references.bib`. Both now exist; the diary only indexes what the phase logs and
    `git log` already record.
+5. **Phase 9 is documents, not a recording.** The script and the slide outline exist
+   and every figure in them is sourced, but there is no recorded video and no LaTeX
+   report skeleton. Both are named in the README rather than implied by a `done`.
 
 Genuinely blocked, not skipped: a real kappa needs a second human to label
 `data/annotation/sheet.html`; ECE needs a calibrated confidence and more findings
