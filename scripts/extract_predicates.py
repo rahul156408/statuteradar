@@ -77,7 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
 
     ensure_dirs()
-    chunks = load_chunks()
+    all_chunks = load_chunks()
+    chunk_by_id = {chunk.chunk_id: chunk for chunk in all_chunks}
+    chunks = all_chunks
     if args.chunk_ids_file:
         wanted = {
             line.strip()
@@ -120,7 +122,15 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
 
     for index, chunk in enumerate(todo, start=1):
-        predicate, status = extract_one(chunk, model=args.model)
+        parent = (
+            chunk_by_id.get(chunk.parent_chunk_id) if chunk.parent_chunk_id else None
+        )
+        predicate, status = extract_one(
+            chunk,
+            model=args.model,
+            parent_text=parent.text if parent is not None else None,
+            parent_citation=parent.citation if parent is not None else None,
+        )
         if predicate is None:
             failed += 1
             failures.append({"chunk_id": chunk.chunk_id, "reason": status})

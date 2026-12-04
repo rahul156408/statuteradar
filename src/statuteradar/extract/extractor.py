@@ -164,13 +164,25 @@ def _as_optional_bool(value: Any) -> bool | None:
     return None
 
 
-def extract_one(chunk, *, model: str = OLLAMA_MODEL) -> tuple[Predicate | None, str]:
+def extract_one(
+    chunk,
+    *,
+    model: str = OLLAMA_MODEL,
+    parent_text: str | None = None,
+    parent_citation: str | None = None,
+) -> tuple[Predicate | None, str]:
     """Return (predicate, status). status is 'ok', 'retry_ok', or an error string."""
     from statuteradar.schemas import Chunk as _Chunk  # noqa: F401
 
     last_error = ""
     for attempt in (1, 2):
-        user_prompt = build_user_prompt(chunk.text, chunk.citation, chunk.law.value)
+        user_prompt = build_user_prompt(
+            chunk.text,
+            chunk.citation,
+            chunk.law.value,
+            parent_text=parent_text,
+            parent_citation=parent_citation,
+        )
         if last_error:
             user_prompt += (
                 "\n\nYour previous answer failed validation with this error:\n"

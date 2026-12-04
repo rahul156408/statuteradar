@@ -48,13 +48,25 @@ Rules:
 """
 
 
-def build_user_prompt(chunk_text: str, citation: str, law: str) -> str:
-    return (
-        f"Law: {law}\n"
-        f"Citation: {citation}\n"
-        f"Provision text:\n{chunk_text}\n\n"
-        "Return the JSON object now."
-    )
+def build_user_prompt(
+    chunk_text: str,
+    citation: str,
+    law: str,
+    parent_text: str | None = None,
+    parent_citation: str | None = None,
+) -> str:
+    parts = [f"Law: {law}\n", f"Citation: {citation}\n"]
+    if parent_text:
+        parts.append(
+            "Parent provision (context only - the obligation must still be read "
+            "from the provision below, and the evidence_quote must come from it, "
+            "not from this parent):\n"
+            + (f"{parent_citation}\n" if parent_citation else "")
+            + f"{parent_text}\n\n"
+        )
+    parts.append(f"Provision text:\n{chunk_text}\n\n")
+    parts.append("Return the JSON object now.")
+    return "".join(parts)
 
 
 JSON_SCHEMA = {
