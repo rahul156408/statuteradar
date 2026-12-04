@@ -31,7 +31,7 @@ never decides a conflict.**
 | 0 | Scaffold, schemas, CI | **done** |
 | 1 | Ingestion + chunking (2,163 chunks, 3 jurisdictions) | **done** |
 | 2 | Retrieval (dense + BM25 + RRF; cross-encoder rerank **planned**) | **partial** - three modes ablated in `docs/PLAN.md` Phase 2 (N = 25); no reranker was run |
-| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 2,019 predicates cover 2,019/2,163 chunks (93.3%); mixed prompt versions, 144 chunks still have no predicate, 276 v1.1 failure records remain; field-level extraction F1 **not measured** |
+| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 2,019 predicates cover 2,019/2,163 chunks (93.3%); mixed prompt versions, 144 chunks still have no predicate, 276 v1.1 failure records remain; field-level F1 measured on a 40-predicate sample (`docs/results/field_f1.md`) |
 | 4 | Golden dataset (17 cases) | **done** - single annotator, so no kappa; blind kit + kappa script ready (`docs/ANNOTATION_KIT.md`) |
 | 5 | Applicability filter + constraint engine (2 rules) | **done** |
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
@@ -57,7 +57,7 @@ Anything not yet measured is marked *planned*.
 | Retrieval-only baseline (B2, `nomic-embed-text`) | 31 | P 81.5% / R 71.0% / F1 75.9% | `scripts/run_b2.py` | same pairs, same scorer; text-only, never reads the retention |
 | B2 error floor, any text-only labeler | 31 | 3 unavoidable errors | `docs/results/retrieval.md` | one verdict per law pair cannot fit opposite labels |
 | Retrieval ablation (dense / BM25 / hybrid; **no rerank**) | 25 queries | see `docs/PLAN.md` Phase 2 | `scripts/eval_retrieval.py` | synthetic query set |
-| Extraction field-level F1 | - | **n/a** | - | no field-level gold set was written; the 7 curated rows are not a sample |
+| Extraction field-level F1 | 40 (sample) | modality 42.6% / action 43.7% / data_category 100.0% / has_numeric 48.7% (macro-F1) | `scripts/field_f1.py` | sample of 40 predicates (every 50th row), one annotator; see `docs/results/field_f1.md`; constant `process_personal_data` baseline 4.1% macro-F1 on action |
 | Inter-annotator agreement (Cohen's kappa) | - | **not measured** | `scripts/cohen_kappa.py` | needs a second human; `--demo` output is synthetic and says so |
 | Calibration / ECE | - | **n/a** | - | no calibrated confidence exists |
 
@@ -65,8 +65,10 @@ The 2026-12-04 v1.1 continuation merged 62 additional predicates into the prior
 1,957-row corpus. It did not complete extraction: 144 of 2,163 chunks still have
 no predicate, and 276 unique chunk IDs remain in the v1.1 failure report. The
 current 2,019-row corpus is mixed-version (1,881 v1.1, 131 v1.0, 7 curated).
-The second annotator, field-level gold set, and full extraction coverage remain
-open; `docs/RUNBOOK.md` records their current status and safe next steps.
+The second annotator and full extraction coverage remain open; a 40-predicate
+field-level gold set now exists (`data/golden/fields.jsonl`) and its F1 is
+reported in `docs/results/field_f1.md`. `docs/RUNBOOK.md` records the remaining
+status and safe next steps.
 
 The engine and both baselines were re-run on 2026-12-04 against the 2,019-row
 corpus. Their headline metrics did not change; the result files now identify the

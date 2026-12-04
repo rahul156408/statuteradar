@@ -285,7 +285,9 @@ def markdown(
         "",
         "This is integrity of the rows that exist, not extraction quality: it says "
         "nothing about whether the right obligation was read out of a provision. "
-        "Field-level extraction F1 is still **n/a** (no field-level gold set).",
+        "Field-level extraction F1 is now measured on a 40-predicate sample: see "
+        "`docs/results/field_f1.md` (`scripts/field_f1.py`). It is a sample, not "
+        "a full measurement.",
         "",
         "## Reproduce",
         "",
