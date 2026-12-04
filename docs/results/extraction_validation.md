@@ -1,23 +1,23 @@
 # Corpus verification - merged predicate corpus
 
-Computed 2026-12-04 by `scripts/verify_corpus.py` over `data/processed/predicates.jsonl` (2019 rows) and `data/processed/chunks.jsonl` (2163 chunks).
+Computed 2026-12-04 by `scripts/verify_corpus.py` over `data/processed/predicates.jsonl` (2040 rows) and `data/processed/chunks.jsonl` (2163 chunks).
 
 Read-only: no extraction was run and no predicate row was edited. These are the Phase 3 checks (schema, evidence substring, offsets) re-applied to the corpus as merged, which mixes prompt versions. A check that could not be evaluated is counted as *not evaluated*, never as a pass.
 
 ## Headline
 
-**0 failing checks** across 2019 rows and 2163 chunks.
+**0 failing checks** across 2040 rows and 2163 chunks.
 
 | check | rows checked | failed |
 | --- | --- | --- |
 | chunk rows parse and hash | 2163 | 0 |
-| parses as Predicate | 2019 | 0 |
-| predicate_id unique | 2019 | 0 |
-| chunk_id resolves | 2019 | 0 |
-| law matches chunk | 2019 | 0 |
-| citation matches chunk | 2019 | 0 |
-| evidence quote is a substring | 2019 | 0 |
-| stored offsets land on the quote | 2019 | 0 |
+| parses as Predicate | 2040 | 0 |
+| predicate_id unique | 2040 | 0 |
+| chunk_id resolves | 2040 | 0 |
+| law matches chunk | 2040 | 0 |
+| citation matches chunk | 2040 | 0 |
+| evidence quote is a substring | 2040 | 0 |
+| stored offsets land on the quote | 2040 | 0 |
 
 Notes on each check:
 
@@ -40,29 +40,29 @@ None. Every row that parsed also resolved to an existing chunk, agreed with that
 | --- | --- |
 | curated-v1 | 7 |
 | v1.0 | 131 |
-| v1.1 | 1881 |
+| v1.1 | 1902 |
 
 | law | rows |
 | --- | --- |
-| CCPA | 504 |
+| CCPA | 522 |
 | DPDP_ACT | 268 |
-| DPDP_RULES | 164 |
-| GDPR | 1083 |
+| DPDP_RULES | 165 |
+| GDPR | 1085 |
 
 | model | rows |
 | --- | --- |
 | `manual:curated` | 7 |
-| `qwen2.5:3b` | 2012 |
+| `qwen2.5:3b` | 2033 |
 
-Human-reviewed rows: 7 of 2019.
+Human-reviewed rows: 7 of 2040.
 
 ## Coverage
 
 | quantity | value |
 | --- | --- |
 | chunks in corpus | 2163 |
-| chunks with a predicate | 2019 |
-| chunks with none | 144 |
+| chunks with a predicate | 2040 |
+| chunks with none | 123 |
 | chunks with more than one predicate | 0 |
 | max predicates on one chunk | 1 |
 
