@@ -74,7 +74,7 @@ def call_ollama(
         "format": json_schema if json_schema is not None else "json",
         "options": {
             "temperature": temperature,
-            "num_predict": 256,
+            "num_predict": 512,
             "num_thread": 4,
         },
     }
