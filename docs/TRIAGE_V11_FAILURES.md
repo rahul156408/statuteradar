@@ -1,7 +1,8 @@
 # Triage: the 276 chunks that produced no predicate in the v1.1 run
 
-Status: analysis only. No chunk was re-extracted, no predicate was edited, no code was
-changed to produce this note. Derived from the finished run's own artefacts:
+Status: analysis of the completed run. No chunk was re-extracted and no predicate was
+edited to produce this note. The grouping can be reproduced with the tracked, read-only
+script described under Reproduction. The note was derived from these run artefacts:
 
 - `var/extraction_failures_v11_full.jsonl` — 280 failure rows, **276 distinct chunks**
   (four chunks failed on both the first attempt and the retry, so they appear twice)
@@ -52,10 +53,12 @@ the 74 is a long provision, and none is short — not from a recorded stop reaso
 
 Verdict: **prompt (configuration) problem**. The chunk is fine; the answer was strangled.
 
-Fix: raise `num_predict` to 512. `num_predict` is not part of the cache key
+Fix applied: `num_predict` is now 512 in `src/statuteradar/extract/llm.py`.
+`num_predict` is not part of the cache key
 (`llm.py:_cache_path` hashes model, system prompt, user prompt, temperature and
 `PROMPT_VERSION`), so successful responses stay cached and only these 74 chunks would be
-re-queried. This is the cheapest and highest-yield single change on the list.
+re-queried when extraction is deliberately run again. This change does not start or
+schedule an extraction.
 
 ## 2. `grounding failed` on fragments — 86 chunks: chunking
 
@@ -135,8 +138,9 @@ ceiling of the current model.
 
 ## What to do next, in order
 
-1. `num_predict: 512` in `llm.py`. Affects 74 chunks (27% of all failures) and is the only
-   change with no downside: cached successes are untouched because it is not in the cache key.
+1. **Done in code, not run:** `num_predict: 512` in `llm.py`. It targets 74 chunks (27% of
+   all failures); cached successes remain untouched because the generation cap is not in
+   the cache key. No extraction was started as part of this change.
 2. Prompt v1.2: quote must be a contiguous span from one sentence; allow the whole sentence
    when 8–40 words does not fit; `numeric` is null when action is `unclassified`. Affects 52
    (+1) chunks.
@@ -153,15 +157,15 @@ ceiling of the current model.
 
 ## Reproduction
 
-Both figures come from read-only passes over the files named at the top; the ad-hoc scripts
-used live in `var/` (gitignored) and can be re-derived with:
+Reproduce the failure groups, length summaries, law totals, retry-row count, and the number
+of failed chunks already covered by a predicate with the tracked read-only script:
 
 ```bash
-PYTHONPATH=src .venv/Scripts/python var/triage_stats.py     # split by reason, per-law
-PYTHONPATH=src .venv/Scripts/python var/triage_buckets.py   # word counts, chunk shape
-PYTHONPATH=src .venv/Scripts/python var/triage_buckets2.py  # A/B/C/D buckets
+.venv/Scripts/python scripts/triage_extraction_failures.py
 ```
 
-Counts of 276 / 200 / 74 / 2 and the per-law totals are stable; the A/B/C/D boundaries are
-a heuristic (word count 8 and 60, terminal punctuation) and are labelled as such rather than
-as measured ground truth.
+It reads `var/extraction_failures_v11_full.jsonl`, `data/processed/chunks.jsonl`, and
+`data/processed/predicates.jsonl`; it writes nothing and never calls Ollama. The A/B/C/D
+boundaries are a heuristic (word count 8 and 60, terminal punctuation), not measured ground
+truth. The raw failure file is a local run artefact under ignored `var/`, so preserve it from
+the completed run to reproduce the same counts on another machine.
