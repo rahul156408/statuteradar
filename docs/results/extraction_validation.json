@@ -1,0 +1,86 @@
+{
+  "checks": [
+    {
+      "check": "chunk rows parse and hash",
+      "evaluated": 2163,
+      "examples": [],
+      "failed": 0,
+      "note": "sha256 of text must match"
+    },
+    {
+      "check": "parses as Predicate",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "frozen schema, extra keys forbidden"
+    },
+    {
+      "check": "predicate_id unique",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "one id cannot name two rows"
+    },
+    {
+      "check": "chunk_id resolves",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "the cited chunk must exist"
+    },
+    {
+      "check": "law matches chunk",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "predicate law == chunk law"
+    },
+    {
+      "check": "citation matches chunk",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "predicate citation == chunk citation"
+    },
+    {
+      "check": "evidence quote is a substring",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "grounding.ground(), exact"
+    },
+    {
+      "check": "stored offsets land on the quote",
+      "evaluated": 2019,
+      "examples": [],
+      "failed": 0,
+      "note": "recomputed by us, not the model"
+    }
+  ],
+  "chunks": "data/processed/chunks.jsonl",
+  "chunks_covered": 2019,
+  "chunks_total": 2163,
+  "chunks_uncovered": 144,
+  "chunks_with_multiple_predicates": 0,
+  "computed_on": "2026-12-04",
+  "failures": 0,
+  "human_reviewed": 7,
+  "max_predicates_per_chunk": 1,
+  "models": {
+    "manual:curated": 7,
+    "qwen2.5:3b": 2012
+  },
+  "per_law": {
+    "CCPA": 504,
+    "DPDP_ACT": 268,
+    "DPDP_RULES": 164,
+    "GDPR": 1083
+  },
+  "predicates": "data/processed/predicates.jsonl",
+  "prompt_versions": {
+    "curated-v1": 7,
+    "v1.0": 131,
+    "v1.1": 1881
+  },
+  "rows": 2019
+}

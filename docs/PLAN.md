@@ -391,15 +391,28 @@ the chunk it cites, one retry on failure. No fine-tuning; qwen2.5:3b on CPU.
 
 The 43 h is wall clock on the target laptop, including periods when the machine
 slept; active generation was ~31-40 s/chunk. The 5 smoke predicates were reused
-by resume, so 1,877 + 75 + 5 = 1,957.
+by resume, so 1,877 + 75 + 5 = 1,957. **That table describes the v1.0 run.** The
+corpus on disk is now 2,019 rows after the v1.1 merge, so the numbers below, not
+this table, are the current statement about what is in `predicates.jsonl`.
 
-### Validation (re-run over every row)
+### Validation (re-run over every row, merged 2,019-row corpus)
 
-- 1,957/1,957 parse as `Predicate` against the frozen schema
-- 1,957/1,957 evidence quotes re-grounded against their chunk text: **0 ungrounded**
+`scripts/verify_corpus.py` re-applies the Phase 3 checks to
+`data/processed/predicates.jsonl` as merged, read-only, and writes
+`docs/results/extraction_validation.md` + `.json`. Computed 2026-12-04:
+
+- 2,019/2,019 parse as `Predicate` against the frozen schema
+- 2,019/2,019 evidence quotes re-grounded against their chunk text: **0 ungrounded**
 - **0** bad offsets, **0** duplicate predicate ids, **0** citation mismatches,
-  **0** missing chunks
-- coverage reconciles exactly: 1,957 + 206 = 2,163
+  **0** missing chunks, **0** law mismatches against the chunk header
+- all 2,163 chunk rows parse and their stored `sha256` matches the text
+- coverage reconciles exactly: 2,019 covered + 144 uncovered = 2,163
+- composition: 1,881 `v1.1` + 131 `v1.0` + 7 `curated-v1`; 2,012 rows from
+  `qwen2.5:3b`, 7 `manual:curated`; no chunk carries more than one predicate
+
+That is integrity of the rows that exist, not extraction quality. It does not say
+the right obligation was read out of a provision; field-level extraction F1 is
+still **n/a** because no field-level gold set exists.
 
 ### Failure breakdown (206)
 
@@ -525,9 +538,12 @@ COMPATIBLE verdict carries an explicit residual-risk sentence in its explanation
 
 ### Still true of the corpus data
 
-The 1,957 predicates on disk are v1.0: `numeric` = 0, so rule 1 currently matches
-nothing on real data. The engine is correct and tested, but it cannot produce a
-finding from `predicates.jsonl` until the v1.1 re-run is merged in.
+The 2,019-row corpus is mixed-version, and `numeric` is filled on **5 rows only**,
+all `manual:curated` (3 `min_age_years`, 2 `retention_days`; 3 DPDP Rules, 1 GDPR,
+1 CCPA). No `qwen2.5:3b` row carries a numeric constraint, so rule 1 matches the
+curated floor rows and nothing else. That is enough for the erasure/retention
+finding on this corpus; it is not evidence that numeric extraction generalises to
+unseen provisions. 863 of 2,019 rows are `action: unclassified`.
 
 ### Next
 
