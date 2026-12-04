@@ -32,7 +32,7 @@
        with a neuro-symbolic pipeline over three data-protection statutes}
 \author{Author Name \\ \small Department of Computer Science and Engineering \\
         \small TODO: institution, course code, supervisor}
-\date{2026-12-02 \quad version 1.0.0}
+\date{2026-12-04 \quad version 1.0.0}
 
 \begin{document}
 \maketitle
@@ -75,8 +75,8 @@ The contributions are:
   \item a corpus of 2{,}163 citation-addressable chunks from four instruments,
         with every citation re-verifiable against the source text;
   \item a predicate layer over that corpus in which every evidence quote is
-        checked as an exact substring of the chunk it cites (1{,}957 predicates,
-        0 ungrounded);
+        checked as an exact substring of the chunk it cites (2{,}019 predicates;
+        1{,}881 v1.1, 131 v1.0, 7 curated; 144 chunks uncovered);
   \item a two-rule constraint engine with proof traces, and a three-label output
         contract (CONFLICT / COMPATIBLE / INDEPENDENT) that the engine can
         actually justify;
@@ -280,8 +280,8 @@ Calibration / ECE & n/a & confidence is a minimum of an extraction score and a
   constant, not a probability; 31 findings is not a calibration set \\
 Cross-encoder rerank & not run & needs torch on an 8\,GB CPU-only machine; the
   ablation has three modes, and says so \\
-Full-corpus extraction & 1{,}957 of 2{,}163 & the remaining 206 chunks failed
-  grounding or timed out; a driver for the full v1.1 re-run is committed \\
+Full-corpus extraction & 2{,}019 of 2{,}163 & 1{,}881 v1.1, 131 v1.0, 7 curated;
+  144 chunks remain uncovered and 276 unique v1.1 failures are recorded \\
 Demo video & none & script and slides exist; no recording was made \\
 \bottomrule
 \end{tabular}
@@ -310,9 +310,9 @@ labelled, not wrong verdicts, which is a statement about annotation coverage and
 therefore about what to do next.
 
 Future work, in the order the evidence supports it: a second annotator for kappa;
-a field-level gold set to replace the `n/a` in Table~\ref{tab:limits}; a full
-v1.1 extraction pass; and, only then, a cross-encoder reranker, whose cost on this
-hardware is the reason it is not already here.
+a field-level gold set to replace the `n/a` in Table~\ref{tab:limits}; finish
+v1.1 extraction for the 144 uncovered chunks; and, only then, a cross-encoder
+reranker, whose cost on this hardware is the reason it is not already here.
 
 \section*{Reproducibility}
 

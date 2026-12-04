@@ -20,7 +20,7 @@ Then, in a second terminal, prove the thing you are about to show:
 
 ```bash
 curl -s http://127.0.0.1:8010/api/health
-# {"status":"ok","predicates":1957,"curated":7,"today":"..."}
+# {"status":"ok","predicates":2019,"curated":7,"today":"..."}
 ```
 
 If that answers, the demo cannot fail for model reasons: **no model is called at
@@ -49,7 +49,7 @@ Before you start:
 | B2 best possible threshold | 75.9% F1 (14 errors) | `docs/results/retrieval.md` |
 | B2 pair-level AUC | 0.239 (9 conflict / 17 compatible pairs) | `docs/results/retrieval.md` |
 | error floor for any text-only labeler | 3 | `docs/results/retrieval.md` |
-| predicates on disk | 1,957 | `docs/results/eval.md` |
+| predicates on disk | 2,019 | `docs/results/eval.md` |
 | retrieval MRR, N = 25 | bm25 0.751, hybrid 0.722, dense 0.488 | `docs/results/retrieval_ablation.md` |
 
 Not sayable, because nobody measured it: end-to-end accuracy on user questions,
@@ -81,7 +81,7 @@ Then the boundary, in one breath:
 ### 0:45-1:15 - what it is not
 
 > "No training, no fine-tuning, and no model at question time. A 3B model read the
-> statutes once, offline, to turn them into numbers - 1,957 predicates on disk.
+> statutes once, offline, to turn them into numbers - 2,019 predicates on disk.
 > After that this is a constraint solver with a proof trace."
 
 ### 1:15-2:00 - run it (first beat)
@@ -237,7 +237,9 @@ enough for a claim about the world. That is why every number carries its N and s
 why the two baselines exist, and why kappa is not reported - one annotator.
 
 **"How do you know the extraction is right?"**
-I don't, completely: 1,957 predicates came from a 3B model with a grounding check,
+I don't, completely: 2,019 predicates are on disk, but the corpus is mixed-version:
+1,881 v1.1, 131 v1.0, and 7 curated rows. 144 of 2,163 chunks have no predicate,
+so extraction coverage is still partial. The model outputs went through a grounding check,
 and 7 rows are hand-reviewed in `data/curated/`. The engine evaluation holds
 extraction fixed so a wrong predicate is not scored as a wrong inference. The three
 children's-consent rows are hand-reviewed precisely because extraction failed there,

@@ -1,6 +1,6 @@
 # Engine evaluation - golden set
 
-Computed 2026-12-01 by `scripts/run_eval.py`, predicates from `data/processed/predicates.jsonl` (1957 rows).
+Computed 2026-12-04 by `scripts/run_eval.py`, predicates from `data/processed/predicates.jsonl` (2019 rows).
 
 This measures the **reasoning engine** on labelled cases, with extraction held fixed. It is not a claim about end-to-end accuracy over open-ended questions.
 

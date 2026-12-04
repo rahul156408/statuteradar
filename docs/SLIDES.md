@@ -51,10 +51,10 @@ declared retention, which is more than a user would hand it.
 **Extraction happens once, offline; the answer is deterministic**
 
 - Parse -> chunk -> retrieve (dense + BM25 + RRF) -> extract predicates -> apply -> intersect -> proof.
-- 1,957 predicates on disk; a request calls no model and returns in milliseconds.
+- 2,019 predicates on disk (1,881 v1.1, 131 v1.0, 7 curated); 144 of 2,163 chunks still have no predicate.
 - Every finding carries both citations, both verbatim quotes, and the arithmetic step.
 
-Number: **1,957 predicates** (`docs/results/eval.md`); retrieval quality **MRR 0.751 bm25 /
+Number: **2,019 predicates** (`docs/results/eval.md`); retrieval quality **MRR 0.751 bm25 /
 0.722 hybrid / 0.488 dense at N = 25 queries** (`docs/results/retrieval_ablation.md`).
 Speaker note: the ablation is also a negative result - bm25's and hybrid's MRR intervals
 overlap (0.595-0.892 and 0.574-0.864), so no "hybrid wins" claim is made.

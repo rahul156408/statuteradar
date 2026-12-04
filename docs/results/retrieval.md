@@ -1,6 +1,6 @@
 # B2 baseline - retrieval similarity, no reasoning
 
-Computed 2026-12-01 by `scripts/run_b2.py`, embeddings `nomic-embed-text` on CPU (768-d, cached in `var/llm_cache/embeddings.json`).
+Computed 2026-12-04 by `scripts/run_b2.py`, embeddings `nomic-embed-text` on CPU (768-d, cached in `var/llm_cache/embeddings.json`).
 
 Each candidate pair is the same erase/retain law pair B1 was asked about. B2 sees **only the two provision texts**: it embeds them, takes the cosine, and labels the pair from a threshold. It never reads the declared retention, so it cannot know whether the organisation keeps contact data for 180 days or 365.
 

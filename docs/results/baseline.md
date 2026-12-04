@@ -1,8 +1,8 @@
 # B1 baseline - the same cases, no symbolic layer
 
-Computed 2026-12-01 by `scripts/run_baseline.py`, model `qwen2.5:3b` on CPU, temperature 0, one call per case.
+Computed 2026-12-04 by `scripts/run_baseline.py`, model `qwen2.5:3b` on CPU, temperature 0, one call per case.
 
-Answered 17/17 cases. Predicates on disk: 1957; candidate pairs and provision text are the same ones the engine was given, so the only difference is the reasoning.
+Answered 17/17 cases. Predicates on disk: 2019; candidate pairs and provision text are the same ones the engine was given, so the only difference is the reasoning.
 
 ## Headline (scored by `eval.scorer`, identical rules for both systems)
 
