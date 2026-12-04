@@ -66,7 +66,7 @@ Human-reviewed rows: 7 of 2019.
 | chunks with more than one predicate | 0 |
 | max predicates on one chunk | 1 |
 
-This is integrity of the rows that exist, not extraction quality: it says nothing about whether the right obligation was read out of a provision. Field-level extraction F1 is still **n/a** (no field-level gold set).
+This is integrity of the rows that exist, not extraction quality: it says nothing about whether the right obligation was read out of a provision. Field-level extraction F1 is now measured on a 40-predicate sample: see `docs/results/field_f1.md` (`scripts/field_f1.py`). It is a sample, not a full measurement.
 
 ## Reproduce
 
