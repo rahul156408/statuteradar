@@ -1078,3 +1078,20 @@ Three things were finishable without inventing a measurement, and are now done:
    carries the committed numbers with the artefact each came from, and
    `docs/report/main.pdf` is built by `pdflatex` + `bibtex` from `references.bib`.
    It is a skeleton: the author block is a TODO and the demo video is still absent.
+
+### Corpus refresh, 2026-12-04
+
+The validated v1.1 extraction patch was filtered to keep the seven curated
+chunk IDs in the base corpus, then merged: 1,819 existing rows were replaced and
+62 were added, taking the corpus from 1,957 to 2,019 predicates. The resulting
+mix is 1,881 v1.1, 131 v1.0, and 7 curated rows. Coverage is 2,019/2,163 chunks
+(93.3%); 144 chunks remain uncovered and 276 unique v1.1 failure IDs remain.
+
+The engine, B1 and B2 reports were regenerated against this corpus. Headline
+metrics were unchanged: engine F1 100.0% (31 findings, 17/17 exact), B1 F1
+24.1%, and B2 F1 75.9%. `docs/report/main.pdf` was rebuilt from the updated
+report source. A tracked `scripts/exclude_curated_patch.py` now makes the safe
+patch preparation reproducible and refuses to overwrite an existing output.
+The v1.1 extraction itself was not rerun during this refresh. The 201/201 test
+result for the earlier closeout was reported by the project operator; tests were
+not rerun for this corpus refresh.

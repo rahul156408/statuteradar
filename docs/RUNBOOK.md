@@ -9,7 +9,7 @@ README says so; this file is how to change that.
 
 | # | Item | Why it is open | Who | Time | Command |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Full-corpus v1.1 extraction | 2,163 chunks on CPU, ~31-40 s each | you, unattended | ~21-43 h | §1 |
+| 1 | Remaining extraction coverage | 144/2,163 chunks lack predicates; 276 unique v1.1 failure chunk IDs remain | you, unattended | check current run state first; remaining time is not yet measured | §1 |
 | 2 | Cohen's kappa | needs a second human, not a script | a second person | ~90 min | §2 |
 | 3 | Field-level extraction F1 (M3) | needs a field-level gold set that does not exist | you + one reviewer | ~4 h | §3 |
 | 4 | LaTeX report | written; rebuild after any number changes | you | 2 min | §4 |
@@ -19,29 +19,45 @@ README says so; this file is how to change that.
 
 ---
 
-## 1. Full-corpus v1.1 extraction
+## 1. Remaining v1.1 extraction coverage
 
-The Phase 3 log records a 43 h hand-run that double-wrote its failure log and had
-no way to tell a live process from a dead one. `scripts/run_full_extraction.py`
-fixes both and is the only command you need.
+The 2026-12-04 continuation produced a validated 1,887-row v1.1 output. Six
+curated chunk IDs were excluded before merging, leaving a 1,881-row v1.1 patch.
+Merging it replaced 1,819 rows and added 62 to the prior 1,957-row corpus. The
+current corpus contains 2,019 rows: 1,881 v1.1, 131 v1.0, and 7 curated. It
+covers 2,019 of 2,163 chunks; 144 chunks remain without a predicate, and 276
+unique chunk IDs remain in the extraction failure report.
+
+Do not rerun extraction just to refresh scores; the engine and baselines were
+rerun on the 2,019-row corpus on 2026-12-04. If more coverage is needed,
+`scripts/run_full_extraction.py` can resume cached work, but first check its lock
+and output state. The generic `--merge` path replaces rows by `chunk_id`, including
+curated rows. Preserve the seven curated records when preparing any later patch;
+do not merge the unfiltered full-run file directly over them.
 
 ```bash
 cd statuteradar-r
 source .venv/Scripts/activate          # Python 3.12
 
-# 0. is the machine ready? (Ollama up, model pulled, how many chunks remain)
+# 0. Check the lock, output, model and remaining chunks. Do not proceed if a run is live.
 python scripts/run_full_extraction.py --check
 
-# 1. the long run. Writes var/predicates_v11_full.jsonl; never touches the corpus.
+# 1. Resume only if you intend to process the remaining failures. This writes to var/.
 nohup python scripts/run_full_extraction.py > var/extraction_full.log 2>&1 &
 #   (Git Bash: `nohup ... &` survives the terminal closing. To watch it:
 #    tail -f var/extraction_full.log)
 
-# 2. if it stops for any reason, run the same command again: it resumes.
+# 2. If interrupted, rerun the same command after confirming the previous process exited.
 python scripts/run_full_extraction.py
 
-# 3. validate + merge into the committed corpus + re-score the golden set
-python scripts/run_full_extraction.py --merge --eval
+# 3. Prepare a patch that excludes curated chunk IDs. The helper refuses to
+#    overwrite an existing output and verifies curated rows remain in the base.
+python scripts/exclude_curated_patch.py --output var/predicates_v11_full.excl_curated.next.jsonl
+#    Dry-run first; inspect counts and confirm all 7 curated rows survive.
+python scripts/merge_predicates.py --patch var/predicates_v11_full.excl_curated.next.jsonl --dry-run
+#    Only after reviewing the dry-run, merge the prepared patch.
+python scripts/merge_predicates.py --patch var/predicates_v11_full.excl_curated.next.jsonl
+python scripts/run_eval.py
 ```
 
 What the driver guarantees, and what it prints at the end:
@@ -54,11 +70,12 @@ What the driver guarantees, and what it prints at the end:
   against its chunk text, and counted by law, prompt version and field coverage
   (`numeric`, `exceptions`, `condition_text`, `trigger`). The report lands in
   `var/extraction_v11_full_report.json`.
-- **No silent corpus change.** The merge goes through `scripts/merge_predicates.py`,
-  which backs the old file up to `var/predicates_backup_<stamp>.jsonl` first.
+- **Backup.** `scripts/merge_predicates.py` backs the old file up to
+  `var/predicates_backup_<stamp>.jsonl` first. Its generic merge replaces every
+  matching `chunk_id`; it does not know which rows are hand-curated, so protect
+  those rows in the patch before merging.
 
-After the merge, `docs/results/eval.md`, `baseline.md` and `retrieval.md` are stale
-until re-run. Re-run them and commit the regenerated files:
+After any future merge, refresh all metrics and commit the regenerated snapshots:
 
 ```bash
 python scripts/run_eval.py
