@@ -19,7 +19,9 @@ def read_rows(path: Path) -> list[dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "var/predicates_v11_full.jsonl")
+    parser.add_argument(
+        "--source", type=Path, default=ROOT / "var/predicates_v11_full.jsonl"
+    )
     parser.add_argument(
         "--curated", type=Path, default=ROOT / "data/curated/predicates_curated.jsonl"
     )
@@ -43,14 +45,18 @@ def main() -> int:
     base_ids = {row["chunk_id"] for row in read_rows(args.base)}
     missing = curated_ids - base_ids
     if missing:
-        parser.error("curated chunks missing from base corpus: " + ", ".join(sorted(missing)))
+        parser.error(
+            "curated chunks missing from base corpus: " + ", ".join(sorted(missing))
+        )
 
     source = read_rows(args.source)
     excluded_ids = {row["chunk_id"] for row in source} & curated_ids
     kept = [row for row in source if row["chunk_id"] not in curated_ids]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in kept),
+        "".join(
+            json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in kept
+        ),
         encoding="utf-8",
     )
 
