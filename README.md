@@ -143,6 +143,9 @@ re-extract predicates or re-run the baselines - the demo reads
 
 ```bash
 cd statuteradar-r
+# Use the Python 3.12 venv from the Quickstart above (python on PATH may be 3.14,
+# which breaks lxml/chromadb). If you skipped the Quickstart, create it first:
+#   py -3.12 -m venv .venv && source .venv/Scripts/activate
 python -m pip install fastapi "uvicorn[standard]" python-multipart
 PYTHONPATH=src .venv/Scripts/python scripts/run_api.py --port 8000
 # open http://127.0.0.1:8000
