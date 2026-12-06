@@ -457,6 +457,15 @@
         <button type="button" data-preset="eu">EU only</button>
       </div>
 
+      <div class="group" style="margin-top:14px">
+        <div class="section-label">Upload statute document</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="file" id="uploadFile" accept=".jsonl,.txt,.md,.text" style="flex:1;min-width:0;font-size:12.5px">
+          <button type="button" id="uploadBtn" class="run" style="width:auto;margin:0;padding:6px 12px;font-size:12px">Upload</button>
+        </div>
+        <p class="hint" id="uploadStatus" style="margin-top:6px">Upload a predicates .jsonl file to add to the corpus, or a statute .txt/.md file to chunk for extraction.</p>
+      </div>
+
       <div class="group">
         <div class="row">
           <div class="field">
@@ -866,6 +875,42 @@ async function health() {
 DEFAULT_TICKED.forEach((c) => { catBox(c).checked = true; });
 syncChips();
 health();
+
+// ---- file upload ----
+$("#uploadBtn").addEventListener("click", async () => {
+  const input = $("#uploadFile");
+  const status = $("#uploadStatus");
+  if (!input.files || !input.files.length) {
+    status.textContent = "Choose a file first.";
+    return;
+  }
+  const file = input.files[0];
+  const btn = $("#uploadBtn");
+  btn.disabled = true;
+  btn.textContent = "Uploading…";
+  status.textContent = "Uploading " + file.name + "…";
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) {
+      const detail = data.detail || data;
+      status.textContent = "Upload failed: " + (typeof detail === "string" ? detail : JSON.stringify(detail));
+    } else if (data.type === "predicates") {
+      status.textContent = "Added " + data.added + " predicate(s). Corpus now has " + data.total_predicates + " provisions. Re-running health…";
+      await health();
+    } else {
+      status.textContent = data.chunks_created + " chunks created. " + (data.note || "");
+    }
+  } catch (err) {
+    status.textContent = "Upload error: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Upload";
+    input.value = "";
+  }
+});
 </script>
 </body>
 </html>

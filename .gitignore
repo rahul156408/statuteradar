@@ -23,6 +23,7 @@ data/raw/*
 
 # ---- generated artefacts ----
 var/
+data/processed/uploaded/
 *.sqlite3
 *.db
 chroma/

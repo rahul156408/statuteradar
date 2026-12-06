@@ -143,7 +143,7 @@ re-extract predicates or re-run the baselines - the demo reads
 
 ```bash
 cd statuteradar-r
-python -m pip install fastapi "uvicorn[standard]"
+python -m pip install fastapi "uvicorn[standard]" python-multipart
 PYTHONPATH=src .venv/Scripts/python scripts/run_api.py --port 8000
 # open http://127.0.0.1:8000
 ```
