@@ -36,7 +36,19 @@ from statuteradar import __version__
 from statuteradar.config import DATA_DIR, PROCESSED_DIR
 from statuteradar.io_jsonl import read_models
 from statuteradar.reason.engine import analyse
-from statuteradar.schemas import LawCode, Predicate, Profile, Report
+from statuteradar.schemas import (
+    ChildrenPolicy,
+    DataProcessing,
+    LawCode,
+    Organisation,
+    Predicate,
+    Profile,
+    Report,
+    RetentionPeriod,
+    StorageLocation,
+    Transfer,
+    TransferMechanism,
+)
 
 STATIC_DIR = Path(__file__).with_name("static")
 PREDICATES_PATH = PROCESSED_DIR / "predicates.jsonl"
@@ -111,6 +123,363 @@ def _generic_chunk_text(text: str, source_name: str) -> list["Chunk"]:
     for chunk in chunks:
         chunk.chunk_id = f"uploaded:{source_name}:{chunk.chunk_id}"
     return chunks
+
+
+import re as _re
+import time as _time
+
+
+def _parse_workflow_json(text: str) -> Profile:
+    """Parse a JSON string into a Profile (unwrap 'profile' key if present)."""
+    data = json.loads(text)
+    if (
+        isinstance(data, dict)
+        and "profile" in data
+        and isinstance(data["profile"], dict)
+    ):
+        data = data["profile"]
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
+    if "profile_id" not in data:
+        data["profile_id"] = "workflow_" + str(int(_time.time()))
+    if "created_at" not in data:
+        data["created_at"] = datetime.now(timezone.utc).isoformat()
+    return Profile.model_validate(data)
+
+
+def _parse_workflow_text(text: str) -> Profile | None:
+    """Best-effort heuristic extraction of a Profile from free-text workflow.
+
+    Returns None when not enough information could be extracted.
+    """
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return None
+
+    text_lower = text.lower()
+    org_name = "Unnamed organisation"
+    sector = "unspecified"
+    employee_band = "11-50"
+
+    # Organisation name
+    for ln in lines:
+        low = ln.lower()
+        for prefix in ("company:", "organisation:", "organization:", "name:"):
+            if low.startswith(prefix):
+                org_name = ln.split(":", 1)[1].strip()[:120]
+                break
+        if org_name != "Unnamed organisation":
+            break
+    if org_name == "Unnamed organisation":
+        first = lines[0]
+        if not any(
+            kw in first.lower()
+            for kw in (
+                "collect",
+                "store",
+                "retain",
+                "transfer",
+                "share",
+                "process",
+                "serve",
+            )
+        ):
+            org_name = first[:120]
+
+    # Sector
+    for kw in (
+        "saas",
+        "healthcare",
+        "health",
+        "fintech",
+        "finance",
+        "retail",
+        "ecommerce",
+        "education",
+        "edtech",
+        "adtech",
+        "logistics",
+        "media",
+    ):
+        if kw in text_lower:
+            sector = kw
+            break
+
+    # Employee band
+    m = _re.search(r"employees?[:\s]+(\d[\d,]*)\s*(?:to|-)\s*(\d[\d,]*)", text, _re.I)
+    if m:
+        n = int(m.group(2).replace(",", ""))
+    else:
+        m = _re.search(r"(\d[\d,]*)\s*(?:to|-)\s*(\d[\d,]*)\s*employees", text, _re.I)
+        if m:
+            n = int(m.group(2).replace(",", ""))
+        else:
+            m = _re.search(r"employees?[:\s]+(\d[\d,]*)", text, _re.I)
+            n = int(m.group(1).replace(",", "")) if m else 0
+    if n:
+        if n <= 10:
+            employee_band = "1-10"
+        elif n <= 50:
+            employee_band = "11-50"
+        elif n <= 250:
+            employee_band = "51-250"
+        elif n <= 1000:
+            employee_band = "251-1000"
+        else:
+            employee_band = "1000+"
+
+    # Countries
+    country_names = {
+        "germany": "DE",
+        "france": "FR",
+        "ireland": "IE",
+        "india": "IN",
+        "united states": "US",
+        "usa": "US",
+        "us": "US",
+        "california": "US",
+        "united kingdom": "UK",
+        "uk": "UK",
+        "spain": "ES",
+        "italy": "IT",
+        "netherlands": "NL",
+        "belgium": "BE",
+        "austria": "AT",
+        "portugal": "PT",
+        "sweden": "SE",
+        "denmark": "DK",
+        "finland": "FI",
+        "norway": "NO",
+        "poland": "PL",
+        "japan": "JP",
+        "australia": "AU",
+        "canada": "CA",
+        "brazil": "BR",
+        "singapore": "SG",
+        "south korea": "KR",
+        "korea": "KR",
+    }
+    valid_codes = {
+        "DE",
+        "FR",
+        "IE",
+        "IN",
+        "US",
+        "UK",
+        "ES",
+        "IT",
+        "NL",
+        "BE",
+        "AT",
+        "PT",
+        "SE",
+        "DK",
+        "FI",
+        "NO",
+        "PL",
+        "JP",
+        "AU",
+        "CA",
+        "BR",
+        "SG",
+        "KR",
+    }
+    countries_found: set[str] = set()
+    for m in _re.finditer(r"\b([A-Z]{2})\b", text):
+        if m.group(1) in valid_codes:
+            countries_found.add(m.group(1))
+    for name, code in country_names.items():
+        if name in text_lower:
+            countries_found.add(code)
+    if not countries_found:
+        return None  # can't determine jurisdiction → not enough info
+    countries_list = sorted(countries_found)
+
+    # Negation check for children (needed before category extraction)
+    _negated_children = any(
+        neg in text_lower
+        for neg in (
+            "do not process children",
+            "don't process children",
+            "no children",
+            "not process children",
+            "does not process children",
+            "doesn't process children",
+            "no minors",
+            "not minors",
+        )
+    )
+
+    # Data categories
+    cat_keywords = {
+        "contact": ["email", "phone", "address", "contact"],
+        "identity": ["name", "passport", "identity", "ssn", "id number"],
+        "financial": [
+            "payment",
+            "credit card",
+            "bank",
+            "financial",
+            "billing",
+            "invoice",
+        ],
+        "health": ["health", "medical", "patient", "diagnosis", "prescription"],
+        "biometric": ["biometric", "fingerprint", "face recognition", "iris"],
+        "children_data": ["children", "minor", "child", "kids", "under 13", "under 16"],
+        "location": ["location", "gps", "geolocation"],
+        "traffic_data": [
+            "log",
+            "traffic",
+            "usage",
+            "telemetry",
+            "analytics",
+            "browsing",
+        ],
+        "credentials": ["password", "credential", "token", "api key", "secret"],
+    }
+    categories_found: set[str] = set()
+    for cat, keywords in cat_keywords.items():
+        if cat == "children_data" and _negated_children:
+            continue
+        if any(kw in text_lower for kw in keywords):
+            categories_found.add(cat)
+    if not categories_found:
+        return None  # no data categories → not enough info
+
+    # Retention days (default 365, override if found)
+    retention_days: dict[str, int] = {c: 365 for c in categories_found}
+    for m in _re.finditer(
+        r"retain(?:ed)?\s+(?:for\s+)?(\d+)\s*(days?|years?|months?)", text, _re.I
+    ):
+        val = int(m.group(1))
+        unit = m.group(2).lower()
+        if "year" in unit:
+            val *= 365
+        elif "month" in unit:
+            val *= 30
+        for c in categories_found:
+            retention_days[c] = val
+    for m in _re.finditer(
+        r"retention[:\s]+(\d+)\s*(days?|years?|months?)", text, _re.I
+    ):
+        val = int(m.group(1))
+        unit = m.group(2).lower()
+        if "year" in unit:
+            val *= 365
+        elif "month" in unit:
+            val *= 30
+        for c in categories_found:
+            retention_days[c] = val
+
+    # Transfers
+    transfers = []
+    transfer_mechanism_map = {
+        "sccs": ["scc", "standard contractual"],
+        "adequacy": ["adequacy"],
+        "consent": ["consent"],
+        "bcr": ["bcr", "binding corporate"],
+        "contract": ["contract"],
+    }
+    for m in _re.finditer(
+        r"(?:transfer|share|send)\s+(?:data\s+)?(?:to|with)\s+([^.;\n]+)", text, _re.I
+    ):
+        recipient = m.group(1).strip()[:120]
+        mech_text = recipient.lower()
+        mechanism = TransferMechanism.NONE
+        for mech, keywords in transfer_mechanism_map.items():
+            if any(kw in mech_text for kw in keywords):
+                mechanism = TransferMechanism(mech)
+                break
+        # Try to find destination country in the recipient text
+        to_country = countries_list[0]
+        for name, code in country_names.items():
+            if name in recipient.lower():
+                to_country = code
+                break
+        for code in countries_found:
+            if code in recipient.upper().split():
+                to_country = code
+                break
+        transfers.append(
+            Transfer(
+                category="any_personal_data",
+                from_country=countries_list[0],
+                to_country=to_country,
+                mechanism=mechanism,
+                recipient=recipient,
+            )
+        )
+
+    # Children
+    processes_children = not _negated_children and any(
+        kw in text_lower
+        for kw in ("children", "minor", "child", "kids", "under 13", "under 16")
+    )
+    youngest_age = None
+    if processes_children:
+        m = _re.search(r"under\s+(\d+)", text, _re.I)
+        youngest_age = int(m.group(1)) if m else 16
+    age_assurance = "none"
+    if "verified" in text_lower or "verification" in text_lower:
+        age_assurance = "verified"
+    elif "self-declared" in text_lower or "self declared" in text_lower:
+        age_assurance = "self_declared"
+    parental_consent = "none"
+    if "verifiable" in text_lower:
+        parental_consent = "verifiable"
+    elif "parental consent" in text_lower or "parent consent" in text_lower:
+        parental_consent = "self_declared"
+
+    # Build sub-models
+    processing = [
+        DataProcessing(
+            category=cat,
+            purposes=[],
+            includes_children=processes_children and cat == "children_data",
+        )
+        for cat in categories_found
+    ]
+    storage = [
+        StorageLocation(category=cat, country=countries_list[0], system=None)
+        for cat in categories_found
+    ]
+    retention = [
+        RetentionPeriod(category=cat, days=retention_days.get(cat, 365), reason=None)
+        for cat in categories_found
+    ]
+    children_policy = (
+        ChildrenPolicy(
+            processes_children_data=True,
+            youngest_subject_age=youngest_age,
+            age_assurance=age_assurance,
+            parental_consent=parental_consent,
+        )
+        if processes_children
+        else ChildrenPolicy()
+    )
+
+    profile_id = _re.sub(r"[^A-Za-z0-9_\-]", "_", org_name)[:50]
+    if len(profile_id) < 3:
+        profile_id = "workflow_" + str(int(_time.time()))
+
+    try:
+        return Profile(
+            profile_id=profile_id,
+            created_at=datetime.now(timezone.utc),
+            organisation=Organisation(
+                name=org_name,
+                sector=sector,
+                employee_band=employee_band,
+                establishment_countries=countries_list,
+            ),
+            user_countries=countries_list,
+            processing=processing,
+            storage=storage,
+            retention=retention,
+            transfers=transfers,
+            children=children_policy,
+        )
+    except Exception:
+        return None
 
 
 def create_app(predicates_path: Path | None = None) -> FastAPI:
@@ -234,11 +603,53 @@ def create_app(predicates_path: Path | None = None) -> FastAPI:
                     "total_predicates": len(_predicates),
                 }
 
+            elif suffix == ".json":
+                text = content_bytes.decode("utf-8")
+                if not text.strip():
+                    raise HTTPException(status_code=400, detail="file is empty")
+                try:
+                    profile = _parse_workflow_json(text)
+                except Exception as exc:
+                    raise HTTPException(
+                        status_code=422,
+                        detail=f"invalid workflow JSON: {exc}",
+                    )
+                report = analyse(profile, predicates())
+                return {
+                    "status": "ok",
+                    "type": "workflow",
+                    "profile_id": profile.profile_id,
+                    "report": report.model_dump(mode="json"),
+                }
+
             elif suffix in (".txt", ".md", ".text"):
                 text = content_bytes.decode("utf-8")
                 if not text.strip():
                     raise HTTPException(status_code=400, detail="file is empty")
 
+                # Try to interpret as a company workflow description first.
+                profile = _parse_workflow_text(text)
+                if profile is not None:
+                    report = analyse(profile, predicates())
+                    return {
+                        "status": "ok",
+                        "type": "workflow",
+                        "profile_id": profile.profile_id,
+                        "report": report.model_dump(mode="json"),
+                        "extracted": {
+                            "organisation": profile.organisation.name,
+                            "sector": profile.organisation.sector,
+                            "employee_band": profile.organisation.employee_band,
+                            "countries": profile.user_countries,
+                            "categories": [
+                                p.category.value for p in profile.processing
+                            ],
+                            "transfers": len(profile.transfers),
+                            "children": profile.children.processes_children_data,
+                        },
+                    }
+
+                # Fall back to statute chunking.
                 chunks = _generic_chunk_text(text, filename)
                 with _chunks_path.open("a", encoding="utf-8") as fh:
                     for c in chunks:

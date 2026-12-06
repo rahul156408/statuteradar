@@ -460,10 +460,10 @@
       <div class="group" style="margin-top:14px">
         <div class="section-label">Upload statute document</div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <input type="file" id="uploadFile" accept=".jsonl,.txt,.md,.text" style="flex:1;min-width:0;font-size:12.5px">
+          <input type="file" id="uploadFile" accept=".json,.jsonl,.txt,.md,.text" style="flex:1;min-width:0;font-size:12.5px">
           <button type="button" id="uploadBtn" class="run" style="width:auto;margin:0;padding:6px 12px;font-size:12px">Upload</button>
         </div>
-        <p class="hint" id="uploadStatus" style="margin-top:6px">Upload a predicates .jsonl file to add to the corpus, or a statute .txt/.md file to chunk for extraction.</p>
+        <p class="hint" id="uploadStatus" style="margin-top:6px">Upload a predicates .jsonl file, a workflow .json file, or a statute .txt/.md file. Workflow files are analysed against the corpus immediately.</p>
       </div>
 
       <div class="group">
@@ -900,6 +900,14 @@ $("#uploadBtn").addEventListener("click", async () => {
     } else if (data.type === "predicates") {
       status.textContent = "Added " + data.added + " predicate(s). Corpus now has " + data.total_predicates + " provisions. Re-running health…";
       await health();
+    } else if (data.type === "workflow") {
+      const r = data.report;
+      const s = (r && r.summary) ? r.summary : { conflict: 0, compatible: 0, total: 0 };
+      status.textContent = "Workflow analysed: " + s.conflict + " conflict(s), " + s.compatible + " compatible, " + s.total + " finding(s).";
+      if (data.extracted) {
+        status.textContent += " (Extracted: " + data.extracted.organisation + ", " + data.extracted.categories.join(", ") + ")";
+      }
+      if (r) render(r);
     } else {
       status.textContent = data.chunks_created + " chunks created. " + (data.note || "");
     }
