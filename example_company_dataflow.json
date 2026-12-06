@@ -1,0 +1,51 @@
+{
+  "profile_id": "brightpath_learning",
+  "created_at": "2026-01-01T00:00:00Z",
+  "organisation": {
+    "name": "BrightPath Learning",
+    "sector": "education",
+    "employee_band": "51-250",
+    "establishment_countries": ["DE", "IN", "US"]
+  },
+  "user_countries": ["DE", "IN", "US"],
+  "processing": [
+    {"category": "contact", "purposes": ["account", "support"], "includes_children": false},
+    {"category": "identity", "purposes": ["account"], "includes_children": false},
+    {"category": "children_data", "purposes": ["learning progress"], "includes_children": true},
+    {"category": "traffic_data", "purposes": ["analytics"], "includes_children": false}
+  ],
+  "storage": [
+    {"category": "contact", "country": "DE", "system": "crm"},
+    {"category": "identity", "country": "DE", "system": "identity"},
+    {"category": "children_data", "country": "DE", "system": "lms"},
+    {"category": "traffic_data", "country": "DE", "system": "analytics"}
+  ],
+  "retention": [
+    {"category": "contact", "days": 180, "reason": "support history"},
+    {"category": "identity", "days": 365, "reason": "account lifecycle"},
+    {"category": "children_data", "days": 180, "reason": "course retention"},
+    {"category": "traffic_data", "days": 90, "reason": "analytics window"}
+  ],
+  "transfers": [
+    {
+      "category": "traffic_data",
+      "from_country": "DE",
+      "to_country": "US",
+      "mechanism": "none",
+      "recipient": "US analytics provider"
+    },
+    {
+      "category": "children_data",
+      "from_country": "DE",
+      "to_country": "IN",
+      "mechanism": "contract",
+      "recipient": "India support team"
+    }
+  ],
+  "children": {
+    "processes_children_data": true,
+    "youngest_subject_age": 16,
+    "age_assurance": "self_declared",
+    "parental_consent": "none"
+  }
+}
