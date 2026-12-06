@@ -62,7 +62,7 @@
   "chunks_total": 2163,
   "chunks_uncovered": 123,
   "chunks_with_multiple_predicates": 0,
-  "computed_on": "2026-12-04",
+  "computed_on": "2026-12-06",
   "failures": 0,
   "human_reviewed": 7,
   "max_predicates_per_chunk": 1,

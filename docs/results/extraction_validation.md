@@ -1,6 +1,6 @@
 # Corpus verification - merged predicate corpus
 
-Computed 2026-12-04 by `scripts/verify_corpus.py` over `data/processed/predicates.jsonl` (2040 rows) and `data/processed/chunks.jsonl` (2163 chunks).
+Computed 2026-12-06 by `scripts/verify_corpus.py` over `data/processed/predicates.jsonl` (2040 rows) and `data/processed/chunks.jsonl` (2163 chunks).
 
 Read-only: no extraction was run and no predicate row was edited. These are the Phase 3 checks (schema, evidence substring, offsets) re-applied to the corpus as merged, which mixes prompt versions. A check that could not be evaluated is counted as *not evaluated*, never as a pass.
 

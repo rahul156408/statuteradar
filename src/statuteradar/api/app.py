@@ -39,7 +39,7 @@ DISCLAIMER = (
 
 @lru_cache(maxsize=1)
 def load_predicates(path: str = str(PREDICATES_PATH)) -> list[Predicate]:
-    """Load once per process. 2,019 rows are small enough to keep resident."""
+    """Load once per process. 2,040 rows are small enough to keep resident."""
     return read_models(Path(path), Predicate)
 
 

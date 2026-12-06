@@ -31,7 +31,7 @@ never decides a conflict.**
 | 0 | Scaffold, schemas, CI | **done** |
 | 1 | Ingestion + chunking (2,163 chunks, 3 jurisdictions) | **done** |
 | 2 | Retrieval (dense + BM25 + RRF; cross-encoder rerank **planned**) | **partial** - three modes ablated in `docs/PLAN.md` Phase 2 (N = 25); no reranker was run |
-| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 2,019 predicates cover 2,019/2,163 chunks (93.3%); mixed prompt versions, 144 chunks still have no predicate, 276 v1.1 failure records remain; field-level F1 measured on a 40-predicate sample (`docs/results/field_f1.md`) |
+| 3 | Predicate extraction (Ollama, cached, grounding-checked) | **partial** - 2,040 predicates cover 2,040/2,163 chunks (94.3%); mixed prompt versions, 123 chunks still have no predicate, 276 v1.1 failure records remain; field-level F1 measured on a 40-predicate sample (`docs/results/field_f1.md`) |
 | 4 | Golden dataset (17 cases) | **done** - single annotator, so no kappa; blind kit + kappa script ready (`docs/ANNOTATION_KIT.md`) |
 | 5 | Applicability filter + constraint engine (2 rules) | **done** |
 | 6 | Scoring harness + measured numbers | **done** - `docs/results/eval.md` |
@@ -52,7 +52,7 @@ Anything not yet measured is marked *planned*.
 | Engine vs golden set, precision | 31 labelled findings | 100.0% | `scripts/run_eval.py` | every axis the engine reports on is labelled as of 2026-12-01 |
 | Engine recall | 31 | 100.0% | same | 0 misses; 3 children's-consent rows and 7 curated rows are hand-reviewed |
 | Engine F1 / exact cases | 31 / 17 | 100.0% / 17/17 | same | 15 expectations were added by adjudication; the engine was unchanged |
-| Predicate corpus used for the 2026-12-04 refresh | 2,019 rows | 93.3% chunk coverage | `scripts/run_eval.py` | 1,881 v1.1 + 131 v1.0 + 7 curated; 144/2,163 chunks unrepresented |
+| Predicate corpus used for the 2026-12-04 refresh | 2,040 rows | 94.3% chunk coverage | `scripts/run_eval.py` | 1,881 v1.1 + 131 v1.0 + 7 curated; 123/2,163 chunks unrepresented |
 | LLM-only baseline (B1, `qwen2.5:3b`) | 31 | P 25.9% / R 22.6% / F1 24.1% | `scripts/run_baseline.py` | same pairs, same scorer; 4/17 exact |
 | Retrieval-only baseline (B2, `nomic-embed-text`) | 31 | P 81.5% / R 71.0% / F1 75.9% | `scripts/run_b2.py` | same pairs, same scorer; text-only, never reads the retention |
 | B2 error floor, any text-only labeler | 31 | 3 unavoidable errors | `docs/results/retrieval.md` | one verdict per law pair cannot fit opposite labels |
@@ -62,15 +62,15 @@ Anything not yet measured is marked *planned*.
 | Calibration / ECE | - | **n/a** | - | no calibrated confidence exists |
 
 The 2026-12-04 v1.1 continuation merged 62 additional predicates into the prior
-1,957-row corpus. It did not complete extraction: 144 of 2,163 chunks still have
+1,957-row corpus. It did not complete extraction: 123 of 2,163 chunks still have
 no predicate, and 276 unique chunk IDs remain in the v1.1 failure report. The
-current 2,019-row corpus is mixed-version (1,881 v1.1, 131 v1.0, 7 curated).
+current 2,040-row corpus is mixed-version (1,881 v1.1, 131 v1.0, 7 curated).
 The second annotator and full extraction coverage remain open; a 40-predicate
 field-level gold set now exists (`data/golden/fields.jsonl`) and its F1 is
 reported in `docs/results/field_f1.md`. `docs/RUNBOOK.md` records the remaining
 status and safe next steps.
 
-The engine and both baselines were re-run on 2026-12-04 against the 2,019-row
+The engine and both baselines were re-run on 2026-12-04 against the 2,040-row
 corpus. Their headline metrics did not change; the result files now identify the
 new corpus size. Read `docs/results/eval.md`, `docs/results/baseline.md` and
 `docs/results/retrieval.md` for the per-case breakdown. The one-line claim the
@@ -135,11 +135,23 @@ offline and gives byte-identical numbers.
 
 ## Run the surface
 
+The surface needs only the web layer. `requirements-dev.txt` is enough for the
+tests but not for this: it does not install `uvicorn`. The heavy ingest and
+retrieval stack (`requirements.txt`: chromadb, ollama) is only needed to
+re-extract predicates or re-run the baselines - the demo reads
+`data/processed/predicates.jsonl` from disk and calls no model at request time.
+
 ```bash
 cd statuteradar-r
+python -m pip install fastapi "uvicorn[standard]"
 PYTHONPATH=src .venv/Scripts/python scripts/run_api.py --port 8000
 # open http://127.0.0.1:8000
 ```
+
+On macOS or Linux the interpreter is `.venv/bin/python` instead of
+`.venv/Scripts/python`. If the page loads but the form hangs, check
+`/api/health`: it should report `2040` predicates - if it reports 0, the corpus
+file is missing.
 
 One screen: the structured profile on the left, the report on the right. Four
 preset scenarios load with one click (180-day conflict, 365-day compatible,
