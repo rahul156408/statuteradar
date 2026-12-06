@@ -1,0 +1,44 @@
+{
+  "profile_id": "northwind_retail",
+  "created_at": "2026-01-01T00:00:00Z",
+  "organisation": {
+    "name": "Northwind Retail",
+    "sector": "retail",
+    "employee_band": "11-50",
+    "establishment_countries": ["DE", "IN", "US"]
+  },
+  "user_countries": ["DE", "IN", "US"],
+  "processing": [
+    {"category": "contact", "purposes": [], "includes_children": true},
+    {"category": "financial", "purposes": [], "includes_children": false},
+    {"category": "traffic_data", "purposes": [], "includes_children": false},
+    {"category": "children_data", "purposes": [], "includes_children": true}
+  ],
+  "storage": [
+    {"category": "contact", "country": "DE", "system": null},
+    {"category": "financial", "country": "DE", "system": null},
+    {"category": "traffic_data", "country": "DE", "system": null},
+    {"category": "children_data", "country": "DE", "system": null}
+  ],
+  "retention": [
+    {"category": "contact", "days": 180, "reason": null},
+    {"category": "financial", "days": 180, "reason": null},
+    {"category": "traffic_data", "days": 180, "reason": null},
+    {"category": "children_data", "days": 180, "reason": null}
+  ],
+  "transfers": [
+    {
+      "category": "any_personal_data",
+      "from_country": "DE",
+      "to_country": "US",
+      "mechanism": "sccs",
+      "recipient": "US-based analytics provider"
+    }
+  ],
+  "children": {
+    "processes_children_data": true,
+    "youngest_subject_age": 16,
+    "age_assurance": "self_declared",
+    "parental_consent": "none"
+  }
+}

@@ -1,0 +1,16 @@
+Company: Northwind Retail
+Sector: retail
+Employees: 45
+
+We operate in Germany, India, and California (US).
+
+Data we process:
+- Contact details (email, phone, address)
+- Financial data (payments, billing, invoices)
+- Traffic and usage data (logs, analytics, telemetry)
+
+Retention: 180 days for all customer data.
+
+Transfers: we transfer data to our US-based analytics provider (Standard Contractual Clauses) and to our India-based support team.
+
+We process children's data (users under 16). Age verification is self-declared. Parental consent is self-declared.
